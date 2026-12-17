@@ -1,0 +1,51 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: #1d2330;
+  background: #f5f6f8;
+}
+body {
+  margin: 0;
+}
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px;
+  height: 52px;
+  background: #1d2330;
+  color: #fff;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.topbar nav {
+  display: flex;
+  gap: 4px;
+}
+.topbar button {
+  background: transparent;
+  color: #c9cfdb;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.topbar button[aria-pressed="true"] {
+  background: #323b4e;
+  color: #fff;
+}
+.content {
+  flex: 1;
+  padding: 24px;
+}
