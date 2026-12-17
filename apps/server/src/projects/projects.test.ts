@@ -290,3 +290,42 @@ describe("folders and tasks", () => {
     expect((await bob.call("DELETE", `/api/projects/${id}/tasks/${task.id}`)).status).toBe(404);
   });
 });
+
+describe("calendar", () => {
+  it("lists due tasks from the user's own projects in a date range", async () => {
+    const { ada, bob } = await team();
+    const mine = await projectOf(ada, "Mine");
+    const shared = await projectOf(ada, "Shared");
+    await ada.call("POST", `/api/projects/${shared}/members`, {
+      email: "bob@example.com",
+      role: "viewer",
+    });
+    const add = (projectId: string, title: string, dueDate: string | null) =>
+      ada.call("POST", `/api/projects/${projectId}/tasks`, { title, dueDate });
+    await add(mine, "Private", "2027-01-10");
+    await add(shared, "In range", "2027-01-12");
+    await add(shared, "Too late", "2027-03-01");
+    await add(shared, "No date", null);
+
+    const range = "from=2027-01-01&to=2027-01-31";
+    const forAda = await ada.call("GET", `/api/calendar?${range}`);
+    expect(forAda.body.tasks.map((t: { title: string }) => t.title)).toEqual([
+      "Private",
+      "In range",
+    ]);
+
+    const forBob = await bob.call("GET", `/api/calendar?${range}`);
+    expect(forBob.body.tasks).toHaveLength(1);
+    expect(forBob.body.tasks[0]).toMatchObject({
+      title: "In range",
+      projectName: "Shared",
+      role: "viewer",
+    });
+
+    expect((await ada.call("GET", "/api/calendar?from=2027-01-01&to=2027-12-31")).status).toBe(400);
+    expect((await ada.call("GET", "/api/calendar?from=2027-02-01&to=2027-01-01")).status).toBe(400);
+    expect((await app.inject({ method: "GET", url: `/api/calendar?${range}` })).statusCode).toBe(
+      401,
+    );
+  });
+});

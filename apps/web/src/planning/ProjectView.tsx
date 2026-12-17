@@ -14,18 +14,24 @@ import { FolderTree, type FolderFilter } from "./FolderTree.js";
 import { TaskList } from "./TaskList.js";
 import { TaskPanel } from "./TaskPanel.js";
 import { MembersPanel } from "./MembersPanel.js";
+import { MonthCalendar, startOfMonth } from "./MonthCalendar.js";
 
 interface Props {
   user: User;
   projectId: string;
+  initialTaskId?: string | undefined;
   onBack(): void;
 }
 
-export function ProjectView({ user, projectId, onBack }: Props) {
+type ViewMode = "list" | "calendar";
+
+export function ProjectView({ user, projectId, initialTaskId, onBack }: Props) {
   const [detail, setDetail] = useState<ProjectDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FolderFilter>("all");
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const [openTaskId, setOpenTaskId] = useState<string | null>(initialTaskId ?? null);
+  const [view, setView] = useState<ViewMode>("list");
+  const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [showMembers, setShowMembers] = useState(false);
   const base = `/api/projects/${projectId}`;
 
@@ -192,31 +198,57 @@ export function ProjectView({ user, projectId, onBack }: Props) {
         </p>
       )}
 
-      <div className="project-body">
-        <FolderTree
-          folders={detail.folders}
-          tasks={detail.tasks}
-          selected={filter}
-          canEdit={canEdit}
-          onSelect={setFilter}
-          onCreate={actions.createFolder}
-          onRename={actions.renameFolder}
-          onDelete={actions.deleteFolder}
-        />
-        <TaskList
-          title={folderName}
-          tasks={visibleTasks}
-          folders={detail.folders}
-          members={detail.members}
-          showFolder={filter === "all"}
-          canEdit={canEdit}
-          selectedId={openTaskId}
-          onAdd={(title) =>
-            actions.createTask(title, filter === "all" || filter === "unsorted" ? null : filter)
-          }
-          onOpen={setOpenTaskId}
-          onStatus={(id, status) => actions.updateTask(id, { status })}
-        />
+      <div className="view-switch segmented" role="radiogroup" aria-label="View">
+        {(["list", "calendar"] as const).map((v) => (
+          <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)}>
+            {v === "list" ? "List" : "Calendar"}
+          </button>
+        ))}
+      </div>
+
+      <div className={`project-body${view === "calendar" ? " project-body--calendar" : ""}`}>
+        {view === "list" ? (
+          <>
+            <FolderTree
+              folders={detail.folders}
+              tasks={detail.tasks}
+              selected={filter}
+              canEdit={canEdit}
+              onSelect={setFilter}
+              onCreate={actions.createFolder}
+              onRename={actions.renameFolder}
+              onDelete={actions.deleteFolder}
+            />
+            <TaskList
+              title={folderName}
+              tasks={visibleTasks}
+              folders={detail.folders}
+              members={detail.members}
+              showFolder={filter === "all"}
+              canEdit={canEdit}
+              selectedId={openTaskId}
+              onAdd={(title) =>
+                actions.createTask(title, filter === "all" || filter === "unsorted" ? null : filter)
+              }
+              onOpen={setOpenTaskId}
+              onStatus={(id, status) => actions.updateTask(id, { status })}
+            />
+          </>
+        ) : (
+          <div className="calendar-wrap">
+            <MonthCalendar
+              month={month}
+              onMonth={setMonth}
+              tasks={detail.tasks.map((t) => ({ ...t, canEdit }))}
+              onOpen={(t) => setOpenTaskId(t.id)}
+              onMove={(t, dueDate) => actions.updateTask(t.id, { dueDate })}
+            />
+            <p className="muted small">
+              {detail.tasks.filter((t) => !t.dueDate).length} tasks without a due date are only in
+              the list.
+            </p>
+          </div>
+        )}
         {openTask && (
           <TaskPanel
             key={openTask.id}

@@ -3,7 +3,7 @@ import type { SystemRole } from "@consilium/shared";
 import { useTheme, type ThemePreference } from "./theme.js";
 import { useAuth } from "./account/auth.js";
 
-export type AppArea = "planning" | "whiteboard" | "users";
+export type AppArea = "planning" | "calendar" | "whiteboard" | "users";
 
 interface Props {
   area: AppArea;
@@ -42,6 +42,23 @@ const WhiteboardIcon = () => (
     <rect x="3" y="4" width="8" height="6" rx="1.5" />
     <rect x="13" y="14" width="8" height="6" rx="1.5" />
     <path d="M11 7c5 0 2 10 2 10" />
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+    <path d="M8 14h2M14 14h2M8 17h2" />
   </svg>
 );
 
@@ -211,6 +228,7 @@ function ThemeSwitch({ collapsed }: { collapsed: boolean }) {
 
 const ITEMS: { id: AppArea; label: string; icon: ReactNode }[] = [
   { id: "planning", label: "Planning", icon: <PlanningIcon /> },
+  { id: "calendar", label: "Calendar", icon: <CalendarIcon /> },
   { id: "whiteboard", label: "Whiteboard", icon: <WhiteboardIcon /> },
 ];
 
