@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <title>Consilium wireframe: Whiteboard</title>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#3a4152"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#9aa4b8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="720" fill="#20242e"/>
+  <rect y="52" width="1200" height="668" fill="url(#grid)"/>
+  <!-- Top bar -->
+  <rect width="1200" height="52" fill="#1d2330"/>
+  <text x="20" y="32" fill="#fff" font-weight="700" font-size="16">Consilium</text>
+  <text x="147" y="31" fill="#c9cfdb">Planning</text>
+  <rect x="226" y="12" width="104" height="28" rx="6" fill="#323b4e"/>
+  <text x="240" y="31" fill="#fff">Whiteboard</text>
+  <text x="380" y="31" fill="#7fd1a8" font-size="12">🔒 Private · stored only in this browser</text>
+
+  <!-- Toolbar -->
+  <rect x="20" y="72" width="48" height="250" rx="8" fill="#2c3240" stroke="#3a4152"/>
+  <text x="36" y="104" fill="#fff" font-size="18">＋</text>
+  <text x="34" y="144" fill="#c9cfdb" font-size="16">▭</text>
+  <text x="34" y="184" fill="#c9cfdb" font-size="16">⤳</text>
+  <text x="34" y="224" fill="#c9cfdb" font-size="16">📎</text>
+  <text x="34" y="264" fill="#c9cfdb" font-size="16">⌕</text>
+  <text x="34" y="304" fill="#c9cfdb" font-size="16">⇩</text>
+  <text x="76" y="104" fill="#8a92a3" font-size="11">Note</text>
+  <text x="76" y="144" fill="#8a92a3" font-size="11">Area</text>
+  <text x="76" y="184" fill="#8a92a3" font-size="11">Connect</text>
+  <text x="76" y="224" fill="#8a92a3" font-size="11">File / image</text>
+  <text x="76" y="264" fill="#8a92a3" font-size="11">Search</text>
+  <text x="76" y="304" fill="#8a92a3" font-size="11">Export</text>
+
+  <!-- Expanded area -->
+  <rect x="180" y="110" width="560" height="330" rx="8" fill="#2f4d7a" fill-opacity="0.25" stroke="#5a86c9"/>
+  <rect x="180" y="110" width="560" height="30" rx="8" fill="#3c64a0"/>
+  <text x="194" y="131" fill="#fff" font-weight="600">▾ Website ideas</text>
+  <text x="680" y="131" fill="#dbe6f7" font-size="12">3 items</text>
+
+  <!-- Notes inside area -->
+  <g>
+    <rect x="210" y="165" width="220" height="130" rx="6" fill="#2c3240" stroke="#4a5266"/>
+    <rect x="210" y="165" width="220" height="26" rx="6" fill="#e0a43a"/>
+    <text x="222" y="183" fill="#1d2330" font-weight="600">Hero section</text>
+    <text x="222" y="214" fill="#c9cfdb" font-size="13">Big headline, one CTA.</text>
+    <rect x="220" y="226" width="196" height="20" fill="#3d63dd" fill-opacity="0.45"/>
+    <text x="222" y="241" fill="#fff" font-size="13">Ask Anna for the new logo</text>
+    <text x="222" y="266" fill="#c9cfdb" font-size="13">Dark background?</text>
+    <circle cx="430" cy="230" r="5" fill="#9aa4b8"/>
+  </g>
+  <!-- Context menu for selected text -->
+  <rect x="300" y="250" width="190" height="64" rx="6" fill="#fff"/>
+  <text x="314" y="274" font-weight="600">Save as task…</text>
+  <text x="314" y="300" fill="#5b6478">Copy</text>
+
+  <g>
+    <rect x="500" y="170" width="200" height="110" rx="6" fill="#2c3240" stroke="#4a5266"/>
+    <rect x="500" y="170" width="200" height="26" rx="6" fill="#59b38a"/>
+    <text x="512" y="188" fill="#1d2330" font-weight="600">Sections</text>
+    <text x="512" y="220" fill="#c9cfdb" font-size="13">• Features</text>
+    <text x="512" y="242" fill="#c9cfdb" font-size="13">• Pricing</text>
+    <text x="512" y="264" fill="#c9cfdb" font-size="13">• FAQ</text>
+    <circle cx="500" cy="225" r="5" fill="#9aa4b8"/>
+  </g>
+  <path d="M 435 230 C 465 230, 470 225, 495 225" stroke="#9aa4b8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="500" y="310" width="200" height="110" rx="6" fill="#2c3240" stroke="#4a5266"/>
+    <rect x="510" y="320" width="180" height="64" fill="#46506a"/>
+    <text x="566" y="357" fill="#c9cfdb" font-size="12">[ image ]</text>
+    <text x="512" y="404" fill="#c9cfdb" font-size="13">moodboard.png</text>
+  </g>
+
+  <!-- Collapsed areas -->
+  <rect x="820" y="120" width="300" height="34" rx="8" fill="#7a3c6a"/>
+  <text x="834" y="142" fill="#fff" font-weight="600">▸ Backlog thoughts</text>
+  <text x="1060" y="142" fill="#f2d9ec" font-size="12">12 items</text>
+
+  <rect x="820" y="180" width="300" height="34" rx="8" fill="#3c7a5a"/>
+  <text x="834" y="202" fill="#fff" font-weight="600">▸ Meeting 15 Dec</text>
+  <text x="1068" y="202" fill="#dcf3e7" font-size="12">5 items</text>
+  <path d="M 745 260 C 790 260, 780 197, 815 197" stroke="#9aa4b8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Free note -->
+  <g>
+    <rect x="820" y="300" width="230" height="120" rx="6" fill="#2c3240" stroke="#4a5266"/>
+    <rect x="820" y="300" width="230" height="26" rx="6" fill="#8a7fd1"/>
+    <text x="832" y="318" fill="#1d2330" font-weight="600">Contract.pdf</text>
+    <text x="832" y="350" fill="#c9cfdb" font-size="13">📄 PDF · 240 KB</text>
+    <text x="832" y="380" fill="#9aa4b8" font-size="12">Right-click → Save as task</text>
+  </g>
+
+  <!-- Save as task dialog -->
+  <rect x="180" y="480" width="420" height="210" rx="10" fill="#fff"/>
+  <text x="200" y="512" font-weight="700" font-size="16">Save as task</text>
+  <text x="200" y="542" fill="#5b6478" font-size="12">TITLE</text>
+  <rect x="200" y="550" width="380" height="28" rx="5" fill="#f5f6f8" stroke="#e1e4ea"/>
+  <text x="210" y="569">Ask Anna for the new logo</text>
+  <text x="200" y="600" fill="#5b6478" font-size="12">PROJECT / FOLDER</text>
+  <rect x="200" y="608" width="380" height="28" rx="5" fill="#f5f6f8" stroke="#e1e4ea"/>
+  <text x="210" y="627">Website relaunch / Design / Landing page ▾</text>
+  <text x="200" y="660" fill="#b0560b" font-size="12">This text will be visible to project members.</text>
+  <rect x="480" y="646" width="100" height="32" rx="6" fill="#3d63dd"/>
+  <text x="506" y="667" fill="#fff">Create</text>
+
+  <!-- Minimap -->
+  <rect x="1020" y="580" width="160" height="110" rx="6" fill="#2c3240" stroke="#3a4152"/>
+  <rect x="1040" y="600" width="60" height="40" fill="#3c64a0" fill-opacity="0.6"/>
+  <rect x="1110" y="600" width="50" height="8" fill="#7a3c6a"/>
+  <rect x="1110" y="614" width="50" height="8" fill="#3c7a5a"/>
+  <rect x="1030" y="592" width="110" height="70" fill="none" stroke="#fff" stroke-opacity="0.5"/>
+  <text x="900" y="680" fill="#8a92a3" font-size="12">Zoom 100 %  − +</text>
+</svg>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <title>Consilium wireframe: Planning</title>
+  <rect width="1200" height="720" fill="#f5f6f8"/>
+  <!-- Top bar -->
+  <rect width="1200" height="52" fill="#1d2330"/>
+  <text x="20" y="32" fill="#fff" font-weight="700" font-size="16">Consilium</text>
+  <rect x="130" y="12" width="90" height="28" rx="6" fill="#323b4e"/>
+  <text x="147" y="31" fill="#fff">Planning</text>
+  <text x="240" y="31" fill="#c9cfdb">Whiteboard</text>
+  <circle cx="1110" cy="26" r="12" fill="none" stroke="#c9cfdb" stroke-width="2"/>
+  <circle cx="1120" cy="16" r="7" fill="#e5484d"/>
+  <text x="1116" y="20" fill="#fff" font-size="10">3</text>
+  <circle cx="1160" cy="26" r="14" fill="#5b6478"/>
+  <text x="1153" y="31" fill="#fff">FB</text>
+  <text x="1010" y="31" fill="#c9cfdb" font-size="12">Notifications</text>
+
+  <!-- Sidebar: projects -->
+  <rect x="0" y="52" width="260" height="668" fill="#fff" stroke="#e1e4ea"/>
+  <text x="20" y="88" font-weight="700" fill="#5b6478" font-size="12">MY TASKS</text>
+  <text x="20" y="112">Assigned to me (5)</text>
+  <text x="20" y="152" font-weight="700" fill="#5b6478" font-size="12">PROJECTS</text>
+  <rect x="12" y="164" width="236" height="30" rx="6" fill="#e8ecf6"/>
+  <text x="24" y="184" font-weight="600">Website relaunch</text>
+  <text x="24" y="218">Mobile app</text>
+  <text x="24" y="248">Marketing Q1</text>
+  <rect x="20" y="670" width="220" height="34" rx="6" fill="#3d63dd"/>
+  <text x="78" y="692" fill="#fff">+ New project</text>
+  <text x="20" y="660" fill="#8a92a3" font-size="11">Only shown with project creator rights</text>
+
+  <!-- Project header -->
+  <text x="290" y="96" font-size="22" font-weight="700">Website relaunch</text>
+  <text x="290" y="120" fill="#5b6478">4 members · You are owner</text>
+  <rect x="990" y="76" width="90" height="32" rx="6" fill="#fff" stroke="#c9cfdb"/>
+  <text x="1006" y="97">Members</text>
+  <rect x="1090" y="76" width="90" height="32" rx="6" fill="#3d63dd"/>
+  <text x="1106" y="97" fill="#fff">+ Task</text>
+
+  <!-- Folder tree -->
+  <rect x="290" y="140" width="250" height="560" rx="8" fill="#fff" stroke="#e1e4ea"/>
+  <text x="306" y="168" font-weight="700" fill="#5b6478" font-size="12">FOLDERS</text>
+  <text x="306" y="196">▾ Design</text>
+  <rect x="318" y="206" width="210" height="26" rx="5" fill="#e8ecf6"/>
+  <text x="330" y="224">▸ Landing page</text>
+  <text x="330" y="254">▸ Components</text>
+  <text x="306" y="284">▾ Development</text>
+  <text x="330" y="312">▸ Backend</text>
+  <text x="330" y="340">▸ Frontend</text>
+  <text x="306" y="370">▸ Content</text>
+  <text x="306" y="680" fill="#3d63dd">+ New folder</text>
+
+  <!-- Task list -->
+  <rect x="560" y="140" width="620" height="560" rx="8" fill="#fff" stroke="#e1e4ea"/>
+  <text x="580" y="168" font-weight="700" fill="#5b6478" font-size="12">DESIGN / LANDING PAGE</text>
+  <g>
+    <rect x="576" y="184" width="588" height="56" rx="6" fill="#fff" stroke="#e1e4ea"/>
+    <rect x="590" y="202" width="18" height="18" rx="4" fill="none" stroke="#8a92a3" stroke-width="2"/>
+    <text x="620" y="208" font-weight="600">Hero section layout</text>
+    <text x="620" y="228" fill="#8a92a3" font-size="12">Due 20 Dec · From whiteboard note</text>
+    <rect x="980" y="200" width="80" height="22" rx="11" fill="#fff4d6"/>
+    <text x="990" y="216" font-size="12" fill="#8a6100">In progress</text>
+    <circle cx="1100" cy="212" r="13" fill="#5b6478"/><text x="1092" y="217" fill="#fff" font-size="11">FB</text>
+    <circle cx="1124" cy="212" r="13" fill="#3d9a6b"/><text x="1116" y="217" fill="#fff" font-size="11">AK</text>
+  </g>
+  <g>
+    <rect x="576" y="250" width="588" height="56" rx="6" fill="#fff" stroke="#e1e4ea"/>
+    <rect x="590" y="268" width="18" height="18" rx="4" fill="none" stroke="#8a92a3" stroke-width="2"/>
+    <text x="620" y="274" font-weight="600">Choose typography</text>
+    <text x="620" y="294" fill="#8a92a3" font-size="12">No due date · 2 attachments</text>
+    <rect x="980" y="266" width="80" height="22" rx="11" fill="#eef0f4"/>
+    <text x="1004" y="282" font-size="12" fill="#5b6478">To do</text>
+    <circle cx="1112" cy="278" r="13" fill="#b5577a"/><text x="1104" y="283" fill="#fff" font-size="11">MS</text>
+  </g>
+  <g>
+    <rect x="576" y="316" width="588" height="56" rx="6" fill="#fff" stroke="#e1e4ea"/>
+    <rect x="590" y="334" width="18" height="18" rx="4" fill="#3d9a6b"/>
+    <text x="620" y="340" font-weight="600" fill="#8a92a3" text-decoration="line-through">Collect references</text>
+    <text x="620" y="360" fill="#8a92a3" font-size="12">Done 12 Dec</text>
+    <rect x="980" y="332" width="80" height="22" rx="11" fill="#dcf3e7"/>
+    <text x="1006" y="348" font-size="12" fill="#236b47">Done</text>
+  </g>
+
+  <!-- Assign popover -->
+  <rect x="800" y="400" width="300" height="200" rx="8" fill="#fff" stroke="#c9cfdb"/>
+  <text x="816" y="426" font-weight="700">Assign to</text>
+  <rect x="816" y="438" width="268" height="30" rx="5" fill="#f5f6f8" stroke="#e1e4ea"/>
+  <text x="826" y="458" fill="#8a92a3">Search members…</text>
+  <text x="826" y="496">☑ Ferdi B.</text>
+  <text x="826" y="524">☑ Anna K.</text>
+  <text x="826" y="552">☐ Max S.</text>
+  <text x="816" y="586" fill="#8a92a3" font-size="12">Assigned people get a notification.</text>
+  <path d="M 1100 226 L 1060 400" stroke="#c9cfdb" stroke-dasharray="4 4" fill="none"/>
+</svg>
