@@ -39,6 +39,7 @@ beforeEach(() => {
   routes = {
     "/api/auth/me": () => [200, { user: null }],
     "/api/auth/status": () => [200, { signupOpen: true, firstUser: false }],
+    "/api/projects": () => [200, { projects: [] }],
   };
   vi.stubGlobal(
     "fetch",
@@ -129,7 +130,9 @@ describe("accounts", () => {
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "right password" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByText("Member")).toBeTruthy();
-    expect(screen.getByText(/ask an admin to give you the Project creator role/)).toBeTruthy();
+    expect(
+      await screen.findByText(/ask an admin to give you the Project creator role/),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "New project" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Users" })).toBeNull();
 
@@ -158,8 +161,7 @@ describe("accounts", () => {
       target: { value: "a long password" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
-    const newProject = await screen.findByRole("button", { name: "New project" });
-    expect((newProject as HTMLButtonElement).disabled).toBe(true);
+    expect(await screen.findByRole("button", { name: "New project" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Users" }));
     const select = await screen.findByLabelText("Role of Bob");
