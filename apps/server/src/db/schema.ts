@@ -135,3 +135,32 @@ export const taskAssignees = pgTable(
     index("task_assignees_user_id_idx").on(t.userId),
   ],
 );
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["taskAssigned", "taskUpdated", "addedToProject"] }).notNull(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    taskId: uuid("task_id").references(() => tasks.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** For `taskUpdated`: which fields changed, comma-separated. */
+    changes: text("changes").notNull().default(""),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("notifications_user_created_idx").on(t.userId, t.createdAt),
+    check(
+      "notifications_kind_check",
+      sql`${t.kind} in ('taskAssigned', 'taskUpdated', 'addedToProject')`,
+    ),
+  ],
+);

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { SystemRole } from "@consilium/shared";
 import { useTheme, type ThemePreference } from "./theme.js";
 import { useAuth } from "./account/auth.js";
+import { NotificationBell } from "./notifications/NotificationBell.js";
+import type { NotificationView } from "@consilium/shared";
 
 export type AppArea = "planning" | "calendar" | "whiteboard" | "users";
 
@@ -10,6 +12,7 @@ interface Props {
   onNavigate(area: AppArea): void;
   collapsed: boolean;
   onToggle(): void;
+  onOpenNotification(n: NotificationView): void;
 }
 
 const PlanningIcon = () => (
@@ -232,7 +235,7 @@ const ITEMS: { id: AppArea; label: string; icon: ReactNode }[] = [
   { id: "whiteboard", label: "Whiteboard", icon: <WhiteboardIcon /> },
 ];
 
-export function Sidebar({ area, onNavigate, collapsed, onToggle }: Props) {
+export function Sidebar({ area, onNavigate, collapsed, onToggle, onOpenNotification }: Props) {
   const { user } = useAuth();
   const items =
     user?.systemRole === "admin"
@@ -262,6 +265,7 @@ export function Sidebar({ area, onNavigate, collapsed, onToggle }: Props) {
         ))}
       </nav>
       <div className="sidebar-footer">
+        <NotificationBell collapsed={collapsed} onOpen={onOpenNotification} />
         <AccountBox collapsed={collapsed} />
         <ThemeSwitch collapsed={collapsed} />
         <button

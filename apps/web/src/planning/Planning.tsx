@@ -6,6 +6,8 @@ import { ProjectView } from "./ProjectView.js";
 export interface PlanningTarget {
   projectId: string;
   taskId?: string | undefined;
+  /** Makes repeated requests for the same task open it again. */
+  seq?: number;
 }
 
 interface Props {

@@ -121,6 +121,21 @@ Server settings (environment variables):
 | `TRUST_PROXY`    | unset                       | Set to `1` behind a reverse proxy such as Caddy |
 | `LOG_REQUESTS`   | `true`                      | Request logging                                 |
 
+## Notifications
+
+The server creates a notification when someone
+
+- adds you to a project (`addedToProject`),
+- assigns you to a task (`taskAssigned`), or
+- changes the title, status, due date, description or folder of a task you are
+  assigned to (`taskUpdated`).
+
+Nobody is notified about their own actions. Open browser tabs receive new
+notifications instantly over server-sent events (`/api/notifications/stream`),
+which work through ordinary HTTPS proxies and use the normal session cookie. The
+delivery hub lives in memory, so it serves a single server process; running
+several would need a shared channel such as PostgreSQL `LISTEN/NOTIFY`.
+
 ## Technology choices
 
 | Concern       | Choice                    | Reason                                                  |
@@ -133,7 +148,7 @@ Server settings (environment variables):
 | Local crypto  | Web Crypto API            | Built in, no third-party crypto code                    |
 | API           | Fastify                   | Fast, small, good TypeScript support                    |
 | Database      | PostgreSQL + Drizzle      | Reliable relational store; PGlite when none is set up   |
-| Realtime      | WebSockets                | Instant notifications on assignment                     |
+| Realtime      | Server-sent events        | Instant notifications, simple and proxy-friendly        |
 | Validation    | Zod                       | One schema for client and server                        |
 | Deployment    | Docker Compose + Caddy    | Simple self-hosting with automatic HTTPS                |
 | Tests         | Vitest, later Playwright  | Unit tests now, browser tests once there is UI to drive |

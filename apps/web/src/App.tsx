@@ -5,7 +5,9 @@ import { CalendarPage } from "./planning/CalendarPage.js";
 import { UsersPage } from "./account/UsersPage.js";
 import { AuthGate } from "./account/AuthGate.js";
 import { AuthProvider } from "./account/auth.js";
-import type { User } from "@consilium/shared";
+import type { NotificationView, User } from "@consilium/shared";
+import { NotificationsProvider } from "./notifications/NotificationsProvider.js";
+import { NotificationToasts } from "./notifications/NotificationBell.js";
 
 const Whiteboard = lazy(() => import("./whiteboard/Whiteboard.js"));
 
@@ -14,7 +16,13 @@ const SIDEBAR_KEY = "consilium:sidebar-collapsed";
 export function App() {
   return (
     <AuthProvider>
-      <AuthGate>{(user) => <Shell key={user.id} user={user} />}</AuthGate>
+      <AuthGate>
+        {(user) => (
+          <NotificationsProvider key={user.id}>
+            <Shell key={user.id} user={user} />
+          </NotificationsProvider>
+        )}
+      </AuthGate>
     </AuthProvider>
   );
 }
@@ -27,6 +35,12 @@ function Shell({ user }: { user: User }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "1");
   // The users page is for admins only; anyone else lands on planning.
   const area = requested === "users" && user.systemRole !== "admin" ? "planning" : requested;
+
+  const openTask = (projectId: string, taskId?: string | null) => {
+    setTarget({ projectId, taskId: taskId ?? undefined, seq: Date.now() });
+    setArea("planning");
+  };
+  const openNotification = (n: NotificationView) => openTask(n.projectId, n.taskId);
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -45,7 +59,9 @@ function Shell({ user }: { user: User }) {
         }}
         collapsed={collapsed}
         onToggle={toggle}
+        onOpenNotification={openNotification}
       />
+      <NotificationToasts onOpen={openNotification} />
       {area === "whiteboard" ? (
         <main className="content content--canvas" aria-label="Whiteboard">
           <Suspense fallback={<p className="wb-message">Loading your board…</p>}>
@@ -57,16 +73,10 @@ function Shell({ user }: { user: User }) {
           {area === "users" ? (
             <UsersPage />
           ) : area === "calendar" ? (
-            <CalendarPage
-              user={user}
-              onOpenTask={(projectId, taskId) => {
-                setTarget({ projectId, taskId });
-                setArea("planning");
-              }}
-            />
+            <CalendarPage user={user} onOpenTask={openTask} />
           ) : (
             <Planning
-              key={target ? `${target.projectId}/${target.taskId}` : "list"}
+              key={target ? `${target.projectId}/${target.taskId}/${target.seq}` : "list"}
               user={user}
               initial={target}
               onOpenWhiteboard={() => setArea("whiteboard")}

@@ -15,6 +15,7 @@ import { TaskList } from "./TaskList.js";
 import { TaskPanel } from "./TaskPanel.js";
 import { MembersPanel } from "./MembersPanel.js";
 import { MonthCalendar, startOfMonth } from "./MonthCalendar.js";
+import { useNotifications } from "../notifications/NotificationsProvider.js";
 
 interface Props {
   user: User;
@@ -35,11 +36,14 @@ export function ProjectView({ user, projectId, initialTaskId, onBack }: Props) {
   const [showMembers, setShowMembers] = useState(false);
   const base = `/api/projects/${projectId}`;
 
+  // Reload when a notification says someone else changed this project.
+  const lastChange = useNotifications().items.find((n) => n.projectId === projectId)?.id;
+
   useEffect(() => {
     api<ProjectDetail>(`/api/projects/${projectId}`)
       .then(setDetail)
       .catch((e: Error) => setError(e.message));
-  }, [projectId]);
+  }, [projectId, lastChange]);
 
   /** Runs a change and shows its error, if any, above the project. */
   const run = useCallback(async (action: () => Promise<void>) => {

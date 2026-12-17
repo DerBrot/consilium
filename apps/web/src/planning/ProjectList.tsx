@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { canCreateProjects, type ProjectSummary, type User } from "@consilium/shared";
 import { api } from "../api.js";
 import { ROLE_LABELS } from "./labels.js";
+import { useNotifications } from "../notifications/NotificationsProvider.js";
 
 interface Props {
   user: User;
@@ -14,12 +15,14 @@ export function ProjectList({ user, onOpen, onOpenWhiteboard }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const mayCreate = canCreateProjects(user.systemRole);
+  // Reload when someone adds this user to a project.
+  const lastAdded = useNotifications().items.find((n) => n.kind === "addedToProject")?.id;
 
   useEffect(() => {
     api<{ projects: ProjectSummary[] }>("/api/projects")
       .then((r) => setProjects(r.projects))
       .catch((e: Error) => setError(e.message));
-  }, []);
+  }, [lastAdded]);
 
   return (
     <>
