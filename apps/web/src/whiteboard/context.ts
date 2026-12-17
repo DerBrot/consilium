@@ -1,11 +1,16 @@
 import { createContext, useContext } from "react";
-import type { NoteNode } from "@consilium/shared";
+import type { Area, NoteNode } from "@consilium/shared";
 
-export type NotePatch = Partial<Pick<NoteNode, "title" | "content">>;
+export type NotePatch = Partial<Pick<NoteNode, "title" | "content" | "color">>;
+export type AreaPatch = Partial<Pick<Area, "title" | "color" | "collapsed">>;
 
 export interface WhiteboardActions {
   updateNote(id: string, patch: NotePatch): void;
-  deleteNote(id: string): void;
+  updateArea(id: string, patch: AreaPatch): void;
+  arrangeArea(id: string): void;
+  deleteItems(ids: string[]): void;
+  setConnectionLabel(id: string, label: string): void;
+  loadFile(blobKey: string): Promise<Blob | undefined>;
 }
 
 export const WhiteboardActionsContext = createContext<WhiteboardActions | null>(null);

@@ -1,25 +1,24 @@
 import { lazy, Suspense, useState } from "react";
+import { Sidebar, type AppArea } from "./Sidebar.js";
 
 const Whiteboard = lazy(() => import("./whiteboard/Whiteboard.js"));
 
-type Area = "planning" | "whiteboard";
+const SIDEBAR_KEY = "consilium:sidebar-collapsed";
 
 export function App() {
-  const [area, setArea] = useState<Area>("planning");
+  const [area, setArea] = useState<AppArea>("planning");
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "1");
+
+  const toggle = () => {
+    setCollapsed((c) => {
+      localStorage.setItem(SIDEBAR_KEY, c ? "0" : "1");
+      return !c;
+    });
+  };
 
   return (
     <div className="shell">
-      <header className="topbar">
-        <span className="brand">Consilium</span>
-        <nav aria-label="Main">
-          <button aria-pressed={area === "planning"} onClick={() => setArea("planning")}>
-            Planning
-          </button>
-          <button aria-pressed={area === "whiteboard"} onClick={() => setArea("whiteboard")}>
-            Whiteboard
-          </button>
-        </nav>
-      </header>
+      <Sidebar area={area} onNavigate={setArea} collapsed={collapsed} onToggle={toggle} />
       {area === "planning" ? (
         <main className="content">
           <section aria-labelledby="planning-title">

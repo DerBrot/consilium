@@ -1,16 +1,18 @@
 import { memo, useEffect, useRef } from "react";
-import { NodeResizer, type Node, type NodeProps } from "@xyflow/react";
+import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { EditorContent, useEditor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import type { NoteNode } from "@consilium/shared";
 import { useWhiteboardActions } from "./context.js";
-
-export type NoteFlowNode = Node<{ note: NoteNode }, "note">;
+import { ColorPicker } from "./ColorPicker.js";
+import { DEFAULT_NOTE_COLOR } from "./colors.js";
+import { Pins } from "./Pins.js";
+import type { NoteFlowNode } from "./flow.js";
 
 const SAVE_DELAY_MS = 400;
+const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 
 function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
-  const { updateNote, deleteNote } = useWhiteboardActions();
+  const { updateNote, deleteItems } = useWhiteboardActions();
   const { note } = data;
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef<JSONContent | null>(null);
@@ -34,7 +36,16 @@ function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
     onBlur: () => flush(),
   });
 
-  // Save any pending edit when the note goes away (e.g. the user switches tabs).
+  // Follow outside changes such as undo, unless the user is typing in this note.
+  useEffect(() => {
+    if (!editor || editor.isFocused || pending.current !== undefined) return;
+    const wanted = (note.content as JSONContent | null) ?? EMPTY_DOC;
+    if (JSON.stringify(editor.getJSON()) !== JSON.stringify(wanted)) {
+      editor.commands.setContent(wanted, { emitUpdate: false });
+    }
+  }, [editor, note.content]);
+
+  // Save any pending edit when the note goes away.
   useEffect(
     () => () => {
       if (pending.current === undefined) return;
@@ -45,14 +56,19 @@ function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
     [id, updateNote],
   );
 
+  const color = note.color ?? DEFAULT_NOTE_COLOR;
+
   return (
     <div className={`note-card${selected ? " is-selected" : ""}`} data-testid="note-card">
       <NodeResizer isVisible={selected} minWidth={160} minHeight={100} />
-      <header className="note-header">
+      <Pins />
+      <header className="note-header" style={{ background: color }}>
         <span className="note-grip" aria-hidden="true">
           ⠿
         </span>
         <input
+          // Remount when the title changes from outside (e.g. undo).
+          key={note.title}
           className="note-title nodrag"
           placeholder="Untitled"
           aria-label="Note title"
@@ -64,11 +80,12 @@ function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
             if (e.key === "Enter") e.currentTarget.blur();
           }}
         />
+        <ColorPicker value={color} onChange={(c) => updateNote(id, { color: c })} />
         <button
-          className="note-delete nodrag"
+          className="card-delete nodrag"
           aria-label="Delete note"
           title="Delete note"
-          onClick={() => deleteNote(id)}
+          onClick={() => deleteItems([id])}
         >
           ×
         </button>

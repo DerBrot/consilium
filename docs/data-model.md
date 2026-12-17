@@ -35,10 +35,13 @@ Board ──< BoardNode (note | file)
 ```
 
 - **NoteNode**: title, rich text content (TipTap JSON), colour.
-- **FileNode**: metadata only; the bytes live in OPFS under `blobKey`.
+- **FileNode**: metadata only; the bytes live in the local `files` table under `blobKey`.
+- **Positions** are relative to the containing area (`areaId` / `parentAreaId`),
+  or to the board when there is none.
 - **Area**: a resizable box. When `collapsed` is true, every node and nested
   area inside it is hidden and connections to them attach to the collapsed area.
 - **Connection**: a link between two nodes or areas, with an optional label.
-- **BoardExport**: the versioned file format for backup and import.
+- **BoardExport**: the versioned file format for backup and import. Version 2
+  adds `files` with base64 contents; version 1 files still import.
 
 All ids are UUIDs generated on the client.
