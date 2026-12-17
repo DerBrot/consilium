@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Id } from "./ids.js";
 import {
   Folder,
+  Notification,
   Project,
   ProjectMember,
   ProjectRole,
@@ -109,3 +110,22 @@ export const CalendarQuery = z
     "The range can be at most 62 days",
   );
 export type CalendarQuery = z.infer<typeof CalendarQuery>;
+
+/** Task fields whose change is reported to the task's assignees. */
+export const NotifiedTaskChange = z.enum(["title", "status", "dueDate", "description", "folder"]);
+export type NotifiedTaskChange = z.infer<typeof NotifiedTaskChange>;
+
+/** A notification with the names needed to show it. */
+export const NotificationView = Notification.extend({
+  actorName: z.string(),
+  projectName: z.string(),
+  taskTitle: z.string().nullable(),
+  changes: z.array(NotifiedTaskChange),
+});
+export type NotificationView = z.infer<typeof NotificationView>;
+
+export const NotificationList = z.object({
+  notifications: z.array(NotificationView),
+  unread: z.number().int(),
+});
+export type NotificationList = z.infer<typeof NotificationList>;

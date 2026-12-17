@@ -20,10 +20,12 @@ import {
   type ProjectRole,
   type ProjectSummary,
   type CalendarTask,
+  type NotifiedTaskChange,
   type Task,
 } from "@consilium/shared";
 import type { Db } from "../db/index.js";
 import { folders, projectMembers, projects, taskAssignees, tasks, users } from "../db/schema.js";
+import type { Notifier } from "../notifications/service.js";
 
 type ProjectRow = typeof projects.$inferSelect;
 type FolderRow = typeof folders.$inferSelect;
@@ -67,8 +69,8 @@ type Params = { id: string; userId?: string; folderId?: string; taskId?: string 
  * Projects, members, folders and tasks. Everything is scoped by project membership: people who
  * aren't members get a 404, so they can't even tell that a project exists.
  */
-export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
-  const { db } = opts;
+export async function projectRoutes(app: FastifyInstance, opts: { db: Db; notifier: Notifier }) {
+  const { db, notifier } = opts;
 
   const invalid = (reply: FastifyReply, error = "Invalid input") => reply.code(400).send({ error });
   const notFound = (reply: FastifyReply, what = "Project") =>
@@ -179,6 +181,26 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
         ),
       );
     return row?.n ?? 0;
+  }
+
+  /** New assignees hear that they were assigned; existing ones hear what changed. */
+  async function notifyTaskChange(before: Task, after: Task, actorId: string) {
+    const added = after.assigneeIds.filter((id) => !before.assigneeIds.includes(id));
+    const changes: NotifiedTaskChange[] = [];
+    if (before.title !== after.title) changes.push("title");
+    if (before.status !== after.status) changes.push("status");
+    if (before.dueDate !== after.dueDate) changes.push("dueDate");
+    if (before.description !== after.description) changes.push("description");
+    if (before.folderId !== after.folderId) changes.push("folder");
+    const base = { projectId: after.projectId, taskId: after.id, actorId };
+    await notifier.notify([
+      ...added.map((userId) => ({ ...base, userId, kind: "taskAssigned" as const })),
+      ...(changes.length === 0
+        ? []
+        : after.assigneeIds
+            .filter((id) => !added.includes(id))
+            .map((userId) => ({ ...base, userId, kind: "taskUpdated" as const, changes }))),
+    ]);
   }
 
   // ---------- Projects ----------
@@ -336,6 +358,14 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
       return reply.code(409).send({ error: "This person is already a member" });
     }
     const member = (await membersOf(ok.projectId)).find((m) => m.userId === user.id)!;
+    await notifier.notify([
+      {
+        userId: user.id,
+        kind: "addedToProject",
+        projectId: ok.projectId,
+        actorId: request.user!.id,
+      },
+    ]);
     return reply.code(201).send({ member });
   });
 
@@ -482,6 +512,15 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
       }
       return toTask(row!, unique);
     });
+    await notifier.notify(
+      task.assigneeIds.map((userId) => ({
+        userId,
+        kind: "taskAssigned" as const,
+        projectId: ok.projectId,
+        taskId: task.id,
+        actorId: request.user!.id,
+      })),
+    );
     return reply.code(201).send({ task });
   });
 
@@ -491,7 +530,8 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
     const parsed = UpdateTaskRequest.safeParse(request.body);
     if (!parsed.success) return invalid(reply);
     const taskId = request.params.taskId!;
-    if (!(await taskById(ok.projectId, taskId))) return notFound(reply, "Task");
+    const before = await taskById(ok.projectId, taskId);
+    if (!before) return notFound(reply, "Task");
     const { assigneeIds, ...fields } = parsed.data;
     if (fields.folderId && !(await folderInProject(ok.projectId, fields.folderId))) {
       return notFound(reply, "Folder");
@@ -512,7 +552,9 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
         }
       }
     });
-    return { task: await taskById(ok.projectId, taskId) };
+    const after = (await taskById(ok.projectId, taskId))!;
+    await notifyTaskChange(before, after, request.user!.id);
+    return { task: after };
   });
 
   app.delete<{ Params: Params }>("/api/projects/:id/tasks/:taskId", async (request, reply) => {
