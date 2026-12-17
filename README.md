@@ -5,7 +5,7 @@ A browser-based project planning tool with a private, blueprint-style whiteboard
 - **Planning**: projects, nested folders, tasks, assignees and notifications. Shared with your team through a server you (or your organisation) run.
 - **Whiteboard**: a private canvas of notes, files and images that you can connect, group into collapsible areas and turn into tasks. It is stored only in your browser.
 
-> Status: Phase 0 (foundation). See [docs/roadmap.md](docs/roadmap.md).
+> Status: Phase 1 (whiteboard basics) done. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Getting started
 

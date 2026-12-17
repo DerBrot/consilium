@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+
+const Whiteboard = lazy(() => import("./whiteboard/Whiteboard.js"));
 
 type Area = "planning" | "whiteboard";
 
@@ -18,19 +20,20 @@ export function App() {
           </button>
         </nav>
       </header>
-      <main className="content">
-        {area === "planning" ? (
+      {area === "planning" ? (
+        <main className="content">
           <section aria-labelledby="planning-title">
             <h1 id="planning-title">Planning</h1>
             <p>Projects, folders and tasks will appear here.</p>
           </section>
-        ) : (
-          <section aria-labelledby="whiteboard-title">
-            <h1 id="whiteboard-title">Whiteboard</h1>
-            <p>Your private board. Everything here stays in this browser.</p>
-          </section>
-        )}
-      </main>
+        </main>
+      ) : (
+        <main className="content content--canvas" aria-label="Whiteboard">
+          <Suspense fallback={<p className="wb-message">Loading your board…</p>}>
+            <Whiteboard />
+          </Suspense>
+        </main>
+      )}
     </div>
   );
 }
