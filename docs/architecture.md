@@ -19,7 +19,20 @@ projects is a later option (Phase 8); the data model uses client-generated UUIDs
 so that this stays possible.
 
 Local data is lost if the user clears their browser data, so the whiteboard
-offers an encrypted export/import of each board.
+offers export/import of each board as a backup file, including file contents.
+
+## Whiteboard internals
+
+- `model.ts` holds the board as an immutable `BoardState` with pure functions
+  for every change (add, move, reparent, collapse, connect, align, ...).
+- `flow.ts` turns that state into React Flow nodes and edges. Items inside a
+  collapsed area are hidden and their connections are drawn from the area.
+- `Whiteboard.tsx` keeps the visible state and the last committed state.
+  Every finished action commits once: it becomes one undo step and only the
+  changed records are written to IndexedDB.
+- Uploaded files are only ever shown inline if they are common image types.
+  Everything else can be downloaded but is never opened in the app, so a
+  malicious HTML or SVG file cannot run code.
 
 ## Components
 
@@ -28,7 +41,7 @@ Browser
  ├─ apps/web (React, Vite)
  │   ├─ Planning UI ──────── HTTPS / WebSocket ──┐
  │   └─ Whiteboard (React Flow, TipTap)          │
- │        └─ IndexedDB (Dexie) + OPFS            │
+ │        └─ IndexedDB (Dexie), files as Blobs   │
  │           optional Web Crypto encryption      │
  │                                               ▼
 Server                                      apps/server (Fastify)

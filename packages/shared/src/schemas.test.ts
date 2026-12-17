@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { Area, BoardNode, Task } from "./index.js";
+import { Area, BoardExport, BoardNode, Task } from "./index.js";
 
 const id = () => randomUUID();
 const now = new Date().toISOString();
@@ -55,5 +55,33 @@ describe("shared schemas", () => {
       size: { width: 400, height: 300 },
     });
     expect(area.collapsed).toBe(false);
+  });
+});
+
+describe("BoardExport", () => {
+  const board = { id: id(), name: "My board", createdAt: now, updatedAt: now };
+
+  it("accepts version 1 without files", () => {
+    const parsed = BoardExport.parse({
+      format: "consilium-board",
+      version: 1,
+      board,
+      nodes: [],
+      areas: [],
+      connections: [],
+    });
+    expect(parsed.files).toEqual([]);
+  });
+
+  it("rejects unknown versions", () => {
+    const result = BoardExport.safeParse({
+      format: "consilium-board",
+      version: 3,
+      board,
+      nodes: [],
+      areas: [],
+      connections: [],
+    });
+    expect(result.success).toBe(false);
   });
 });

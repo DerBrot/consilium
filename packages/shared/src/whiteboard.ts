@@ -16,6 +16,7 @@ const NodeBase = z.object({
   boardId: Id,
   /** The area (group) that contains this node, if any. */
   areaId: Id.nullable(),
+  /** Top-left corner, relative to the containing area if `areaId` is set, else to the board. */
   position: Point,
   size: Size,
   createdAt: Timestamp,
@@ -36,7 +37,7 @@ export const FileNode = NodeBase.extend({
   fileName: z.string().min(1).max(255),
   mimeType: z.string().min(1).max(255),
   sizeBytes: z.number().int().nonnegative(),
-  /** Key of the blob in the browser's Origin Private File System. */
+  /** Key of the file's bytes in the browser's local file store. */
   blobKey: z.string().min(1),
 });
 export type FileNode = z.infer<typeof FileNode>;
@@ -51,7 +52,9 @@ export const Area = z.object({
   parentAreaId: Id.nullable(),
   title: z.string().max(200),
   color: z.string().max(32).nullable(),
+  /** Top-left corner, relative to the parent area if `parentAreaId` is set, else to the board. */
   position: Point,
+  /** Size when expanded. A collapsed area only shows its header. */
   size: Size,
   collapsed: z.boolean().default(false),
 });
@@ -74,13 +77,25 @@ export const Board = z.object({
 });
 export type Board = z.infer<typeof Board>;
 
-/** Format of the encrypted backup file a user can export and import. */
+/** The bytes of a file node, base64-encoded, as stored in a backup. */
+export const ExportedFile = z.object({
+  blobKey: z.string().min(1),
+  mimeType: z.string().min(1).max(255),
+  dataBase64: z.string(),
+});
+export type ExportedFile = z.infer<typeof ExportedFile>;
+
+/**
+ * Format of the backup file a user can export and import.
+ * Version 1 had no file contents; version 2 adds them.
+ */
 export const BoardExport = z.object({
   format: z.literal("consilium-board"),
-  version: z.literal(1),
+  version: z.union([z.literal(1), z.literal(2)]),
   board: Board,
   nodes: z.array(BoardNode),
   areas: z.array(Area),
   connections: z.array(Connection),
+  files: z.array(ExportedFile).default([]),
 });
 export type BoardExport = z.infer<typeof BoardExport>;
