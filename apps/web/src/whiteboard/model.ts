@@ -21,7 +21,8 @@ export interface BoardState {
 
 export type ItemId = string;
 
-export const AREA_HEADER_HEIGHT = 40;
+export const AREA_HEADER_HEIGHT = 44;
+export const CARD_HEADER_HEIGHT = 44;
 export const DEFAULT_NOTE_SIZE: Size = { width: 240, height: 180 };
 export const DEFAULT_AREA_SIZE: Size = { width: 480, height: 320 };
 export const AREA_PADDING = 24;
@@ -61,7 +62,7 @@ export function visibleSizeOf(state: BoardState, id: ItemId): Size {
     return area.collapsed ? { width: area.size.width, height: AREA_HEADER_HEIGHT } : area.size;
   const node = state.nodes[id];
   if (!node) throw new Error(`Unknown item ${id}`);
-  return node.size;
+  return node.collapsed ? { width: node.size.width, height: CARD_HEADER_HEIGHT } : node.size;
 }
 
 export function absolutePositionOf(state: BoardState, id: ItemId): Point {
@@ -152,6 +153,11 @@ export function updateNote(
   return setItem(state, id, patch);
 }
 
+export function setCardCollapsed(state: BoardState, id: string, collapsed: boolean): BoardState {
+  if (!state.nodes[id]) return state;
+  return setItem(state, id, { collapsed });
+}
+
 export function updateArea(
   state: BoardState,
   id: string,
@@ -209,6 +215,7 @@ export function addNote(
     areaId,
     position,
     size: { ...DEFAULT_NOTE_SIZE },
+    collapsed: false,
     title: "",
     content: null,
     color: null,
@@ -231,6 +238,7 @@ export function addFile(
     areaId: null,
     position,
     size,
+    collapsed: false,
     ...file,
     createdAt: now(),
     updatedAt: now(),

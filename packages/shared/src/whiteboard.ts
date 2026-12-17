@@ -18,7 +18,9 @@ const NodeBase = z.object({
   areaId: Id.nullable(),
   /** Top-left corner, relative to the containing area if `areaId` is set, else to the board. */
   position: Point,
+  /** Size when expanded. A collapsed card only shows its header. */
   size: Size,
+  collapsed: z.boolean().default(false),
   createdAt: Timestamp,
   updatedAt: Timestamp,
 });

@@ -35,6 +35,7 @@ import {
   moveItem,
   reparent,
   resizeItem,
+  setCardCollapsed,
   setConnectionLabel,
   updateArea,
   updateNote,
@@ -58,6 +59,7 @@ import {
 } from "./context.js";
 import { downloadBackup, readBackupFile } from "./backup.js";
 import * as Icons from "./icons.js";
+import { useTheme } from "../theme.js";
 
 const nodeTypes = { note: NoteCard, file: FileCard, area: AreaNode };
 const edgeTypes = { labeled: LabeledEdge };
@@ -123,6 +125,7 @@ interface CanvasProps {
 }
 
 function Canvas({ store, initial }: CanvasProps) {
+  const { theme } = useTheme();
   const boardId = initial.boardId;
   const [board, setBoard] = useState(initial);
   const [history, setHistory] = useState<History>(emptyHistory);
@@ -221,6 +224,8 @@ function Canvas({ store, initial }: CanvasProps) {
       updateNote: (id: string, patch: NotePatch) => apply((s) => updateNote(s, id, patch)),
       updateArea: (id: string, patch: AreaPatch) => apply((s) => updateArea(s, id, patch)),
       arrangeArea: (id: string) => apply((s) => arrangeArea(s, id)),
+      setCardCollapsed: (id: string, collapsed: boolean) =>
+        apply((s) => setCardCollapsed(s, id, collapsed)),
       deleteItems: (ids: string[]) => apply((s) => deleteItems(s, ids)),
       setConnectionLabel: (id: string, label: string) =>
         apply((s) => setConnectionLabel(s, id, label)),
@@ -327,7 +332,7 @@ function Canvas({ store, initial }: CanvasProps) {
       }
       for (const c of changes.getByType("dimensions")) {
         if (c.resizing === undefined || !c.dimensions) continue; // plain measurement
-        if (state.areas[c.id]?.collapsed) continue;
+        if (state.areas[c.id]?.collapsed || state.nodes[c.id]?.collapsed) continue;
         state = resizeItem(state, c.id, c.dimensions);
         if (c.resizing === false) finishedResize = true;
       }
@@ -448,7 +453,7 @@ function Canvas({ store, initial }: CanvasProps) {
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           connectionMode={ConnectionMode.Loose}
-          forceColorMode="dark"
+          forceColorMode={theme}
           minZoom={0.1}
           maxZoom={2.5}
           snapToGrid={snap}
@@ -470,8 +475,8 @@ function Canvas({ store, initial }: CanvasProps) {
           }}
         >
           <Background variant={BackgroundVariant.Dots} gap={GRID} size={1.5} />
-          <Controls position="bottom-right" style={{ marginRight: 230 }} />
-          <MiniMap pannable zoomable />
+          <Controls position="bottom-right" style={{ marginRight: 232 }} showInteractive={false} />
+          <MiniMap pannable zoomable nodeBorderRadius={8} />
 
           <Panel position="top-left" className="wb-rail" aria-label="Board tools">
             <ToolButton label="New note (or double-click the board)" onClick={addNoteInView}>

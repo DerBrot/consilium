@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AREA_HEADER_HEIGHT,
+  CARD_HEADER_HEIGHT,
   absolutePositionOf,
   addArea,
   addNote,
@@ -14,7 +15,9 @@ import {
   hiddenBy,
   moveItem,
   reparent,
+  setCardCollapsed,
   updateArea,
+  visibleSizeOf,
   type BoardState,
 } from "./model.js";
 import { toFlow } from "./flow.js";
@@ -161,5 +164,24 @@ describe("search", () => {
     expect(results).toHaveLength(1);
     expect(results[0]?.snippet).toContain("Anna");
     expect(searchBoard(s2 as BoardState, "   ")).toEqual([]);
+  });
+});
+
+describe("collapsible cards", () => {
+  it("shows only the header of a collapsed note and keeps its size for later", () => {
+    const [s1, note] = addNote(empty(), { x: 0, y: 0 });
+    const collapsed = setCardCollapsed(s1, note.id, true);
+    expect(visibleSizeOf(collapsed, note.id).height).toBe(CARD_HEADER_HEIGHT);
+    expect(collapsed.nodes[note.id]!.size).toEqual(s1.nodes[note.id]!.size);
+    const flowNode = toFlow(collapsed, new Set()).nodes.find((n) => n.id === note.id);
+    expect(flowNode?.height).toBe(CARD_HEADER_HEIGHT);
+  });
+
+  it("passes area and connection details to the card", () => {
+    const { state, a, b, area } = twoNotesInArea();
+    const linked = connect(state, a.id, b.id);
+    const titled = updateArea(linked, area.id, { title: "Ideas" });
+    const node = toFlow(titled, new Set()).nodes.find((n) => n.id === a.id);
+    expect(node?.data).toMatchObject({ info: { areaTitle: "Ideas", incoming: 0, outgoing: 1 } });
   });
 });

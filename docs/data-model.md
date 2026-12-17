@@ -35,6 +35,8 @@ Board ──< BoardNode (note | file)
 ```
 
 - **NoteNode**: title, rich text content (TipTap JSON), colour.
+- **collapsed** (notes and files): when true only the card's header is shown;
+  `size` keeps the expanded size.
 - **FileNode**: metadata only; the bytes live in the local `files` table under `blobKey`.
 - **Positions** are relative to the containing area (`areaId` / `parentAreaId`),
   or to the board when there is none.

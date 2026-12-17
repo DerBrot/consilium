@@ -1,9 +1,23 @@
 import { MarkerType, type Edge, type Node } from "@xyflow/react";
 import type { Area, FileNode, NoteNode } from "@consilium/shared";
-import { AREA_HEADER_HEIGHT, ancestorsOf, childrenOf, hiddenBy, type BoardState } from "./model.js";
+import {
+  AREA_HEADER_HEIGHT,
+  CARD_HEADER_HEIGHT,
+  ancestorsOf,
+  childrenOf,
+  hiddenBy,
+  type BoardState,
+} from "./model.js";
 
-export type NoteFlowNode = Node<{ note: NoteNode }, "note">;
-export type FileFlowNode = Node<{ file: FileNode }, "file">;
+/** Context shown in a card's info panel. */
+export interface CardInfo {
+  areaTitle: string | null;
+  incoming: number;
+  outgoing: number;
+}
+
+export type NoteFlowNode = Node<{ note: NoteNode; info: CardInfo }, "note">;
+export type FileFlowNode = Node<{ file: FileNode; info: CardInfo }, "file">;
 export type AreaFlowNode = Node<{ area: Area; itemCount: number }, "area">;
 export type BoardFlowNode = NoteFlowNode | FileFlowNode | AreaFlowNode;
 export type BoardFlowEdge = Edge<{ label: string; viaCollapsedArea: boolean }, "labeled">;
@@ -34,19 +48,31 @@ export function toFlow(
     ...(area.parentAreaId ? { parentId: area.parentAreaId } : {}),
   }));
 
+  const incoming = new Map<string, number>();
+  const outgoing = new Map<string, number>();
+  for (const c of Object.values(state.connections)) {
+    outgoing.set(c.sourceId, (outgoing.get(c.sourceId) ?? 0) + 1);
+    incoming.set(c.targetId, (incoming.get(c.targetId) ?? 0) + 1);
+  }
+
   const boardNodes = Object.values(state.nodes).map((node): BoardFlowNode => {
+    const info: CardInfo = {
+      areaTitle: node.areaId ? (state.areas[node.areaId]?.title ?? "") : null,
+      incoming: incoming.get(node.id) ?? 0,
+      outgoing: outgoing.get(node.id) ?? 0,
+    };
     const common = {
       id: node.id,
       position: node.position,
       width: node.size.width,
-      height: node.size.height,
+      height: node.collapsed ? CARD_HEADER_HEIGHT : node.size.height,
       hidden: hiddenBy(state, node.id) !== null,
       selected: selected.has(node.id),
       ...(node.areaId ? { parentId: node.areaId } : {}),
     };
     return node.kind === "note"
-      ? { ...common, type: "note", data: { note: node }, dragHandle: ".note-header" }
-      : { ...common, type: "file", data: { file: node }, dragHandle: ".file-header" };
+      ? { ...common, type: "note", data: { note: node, info }, dragHandle: ".card-header" }
+      : { ...common, type: "file", data: { file: node, info }, dragHandle: ".card-header" };
   });
 
   const edges: BoardFlowEdge[] = [];

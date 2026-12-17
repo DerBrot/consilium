@@ -8,6 +8,7 @@ export interface WhiteboardActions {
   updateNote(id: string, patch: NotePatch): void;
   updateArea(id: string, patch: AreaPatch): void;
   arrangeArea(id: string): void;
+  setCardCollapsed(id: string, collapsed: boolean): void;
   deleteItems(ids: string[]): void;
   setConnectionLabel(id: string, label: string): void;
   loadFile(blobKey: string): Promise<Blob | undefined>;
