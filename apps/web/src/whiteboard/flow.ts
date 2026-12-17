@@ -1,4 +1,4 @@
-import { MarkerType, type Edge, type Node } from "@xyflow/react";
+import type { Edge, Node } from "@xyflow/react";
 import type { Area, FileNode, NoteNode } from "@consilium/shared";
 import {
   AREA_HEADER_HEIGHT,
@@ -92,7 +92,6 @@ export function toFlow(
       source,
       target,
       selected: selected.has(c.id),
-      markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
       data: { label: c.label, viaCollapsedArea: source !== c.sourceId || target !== c.targetId },
     });
   }

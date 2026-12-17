@@ -299,7 +299,7 @@ button {
   --xy-minimap-node-background-color: var(--surface-3);
   --xy-edge-stroke: var(--edge);
   --xy-edge-stroke-selected: var(--edge-selected);
-  --xy-edge-stroke-width: 2;
+  --xy-edge-stroke-width: 3;
   --xy-handle-background-color: var(--surface);
   --xy-handle-border-color: var(--edge);
   --xy-controls-button-background-color: var(--surface);
@@ -565,10 +565,26 @@ input.card-title:focus {
 .note-body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  /* Only shows a scrollbar when the text is longer than the note. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent;
   cursor: text;
 }
+.note-body::-webkit-scrollbar {
+  width: 8px;
+}
+.note-body::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent) padding-box;
+}
+.note-body::-webkit-scrollbar-track {
+  background: transparent;
+}
 .note-editor {
+  box-sizing: border-box;
   min-height: 100%;
   padding: 10px 16px 14px;
   font-size: 13.5px;
@@ -884,8 +900,26 @@ input.card-title:focus {
 .pin--out {
   --pin-x: 50%;
 }
+.whiteboard .react-flow__edge-path {
+  stroke-linecap: round;
+}
 .edge--collapsed {
-  stroke-dasharray: 6 5;
+  stroke-dasharray: 8 7;
+}
+.edge-arrow {
+  fill: var(--edge);
+  stroke: var(--edge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.react-flow__edge.selected .edge-arrow,
+.react-flow__edge:hover .edge-arrow {
+  fill: var(--edge-selected);
+  stroke: var(--edge-selected);
+}
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--edge-selected);
 }
 .edge-label {
   position: absolute;
