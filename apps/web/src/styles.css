@@ -49,3 +49,136 @@ body {
   flex: 1;
   padding: 24px;
 }
+
+/* Whiteboard */
+.content--canvas {
+  padding: 0;
+  display: flex;
+  background: #20242e;
+}
+.whiteboard {
+  flex: 1;
+  height: calc(100vh - 52px);
+}
+.wb-message {
+  margin: 24px;
+  color: #c9cfdb;
+}
+.wb-toolbar {
+  display: flex;
+  gap: 6px;
+}
+.wb-toolbar button {
+  background: #2c3240;
+  color: #e6e9ef;
+  border: 1px solid #3a4152;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.wb-toolbar button:hover {
+  background: #353c4d;
+}
+.wb-privacy {
+  color: #7fd1a8;
+  font-size: 12px;
+}
+.wb-hint {
+  color: #8a92a3;
+  font-size: 13px;
+  margin-top: 64px;
+}
+.wb-status {
+  background: #2c3240;
+  color: #e6e9ef;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.note-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #2c3240;
+  border: 1px solid #4a5266;
+  border-radius: 8px;
+  color: #e6e9ef;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  overflow: hidden;
+}
+.note-card.is-selected {
+  border-color: #5a86c9;
+}
+.note-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #e0a43a;
+  cursor: grab;
+}
+.note-grip {
+  color: #6b4a12;
+  font-size: 12px;
+  user-select: none;
+}
+.note-title {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #1d2330;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: text;
+}
+.note-title::placeholder {
+  color: #6b4a12;
+}
+.note-title:focus {
+  outline: none;
+  background: rgb(255 255 255 / 35%);
+}
+.note-delete {
+  background: transparent;
+  border: 0;
+  color: #6b4a12;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.note-delete:hover {
+  color: #1d2330;
+}
+.note-body {
+  flex: 1;
+  overflow: auto;
+  cursor: text;
+}
+.note-editor {
+  min-height: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  outline: none;
+}
+.note-editor p {
+  margin: 0 0 6px;
+}
+.note-editor ul,
+.note-editor ol {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+.whiteboard .react-flow.dark {
+  --xy-background-color: #20242e;
+  --xy-minimap-background-color: #2c3240;
+}
