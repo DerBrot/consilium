@@ -1,7 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, count, eq, inArray, max, ne, sql } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, lte, max, ne, sql } from "drizzle-orm";
 import {
   AddMemberRequest,
+  CalendarQuery,
   canCreateProjects,
   CreateFolderRequest,
   CreateProjectRequest,
@@ -18,6 +19,7 @@ import {
   type ProjectDetail,
   type ProjectRole,
   type ProjectSummary,
+  type CalendarTask,
   type Task,
 } from "@consilium/shared";
 import type { Db } from "../db/index.js";
@@ -283,6 +285,35 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db }) {
     if (!ok) return reply;
     await db.delete(projects).where(eq(projects.id, ok.projectId));
     return { ok: true };
+  });
+
+  // ---------- Calendar ----------
+
+  /** Tasks with a due date in a range, from every project the user is a member of. */
+  app.get("/api/calendar", { preHandler: app.requireUser }, async (request, reply) => {
+    const parsed = CalendarQuery.safeParse(request.query);
+    if (!parsed.success) return invalid(reply, "Give a date range of at most 62 days");
+    const { from, to } = parsed.data;
+    const rows = await db
+      .select({ task: tasks, projectName: projects.name, role: projectMembers.role })
+      .from(tasks)
+      .innerJoin(projects, eq(projects.id, tasks.projectId))
+      .innerJoin(
+        projectMembers,
+        and(
+          eq(projectMembers.projectId, tasks.projectId),
+          eq(projectMembers.userId, request.user!.id),
+        ),
+      )
+      .where(and(gte(tasks.dueDate, from), lte(tasks.dueDate, to)))
+      .orderBy(asc(tasks.dueDate), asc(tasks.position));
+    const assignees = await assigneesOf(rows.map((r) => r.task.id));
+    const list: CalendarTask[] = rows.map((r) => ({
+      ...toTask(r.task, assignees.get(r.task.id) ?? []),
+      projectName: r.projectName,
+      role: r.role,
+    }));
+    return { tasks: list };
   });
 
   // ---------- Members ----------

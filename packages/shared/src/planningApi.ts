@@ -93,3 +93,19 @@ const RANK: Record<ProjectRoleType, number> = { viewer: 0, editor: 1, owner: 2 }
 export function hasProjectRole(role: ProjectRoleType, needed: ProjectRoleType): boolean {
   return RANK[role] >= RANK[needed];
 }
+
+/** A task with a due date, as shown in the calendar across all of a user's projects. */
+export const CalendarTask = Task.extend({
+  projectName: z.string(),
+  role: ProjectRole,
+});
+export type CalendarTask = z.infer<typeof CalendarTask>;
+
+export const CalendarQuery = z
+  .object({ from: z.iso.date(), to: z.iso.date() })
+  .refine((q) => q.from <= q.to, "from must not be after to")
+  .refine(
+    (q) => Date.parse(q.to) - Date.parse(q.from) <= 62 * 24 * 60 * 60 * 1000,
+    "The range can be at most 62 days",
+  );
+export type CalendarQuery = z.infer<typeof CalendarQuery>;

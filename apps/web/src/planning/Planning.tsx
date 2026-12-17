@@ -3,10 +3,29 @@ import type { User } from "@consilium/shared";
 import { ProjectList } from "./ProjectList.js";
 import { ProjectView } from "./ProjectView.js";
 
-export function Planning({ user, onOpenWhiteboard }: { user: User; onOpenWhiteboard(): void }) {
-  const [projectId, setProjectId] = useState<string | null>(null);
+export interface PlanningTarget {
+  projectId: string;
+  taskId?: string | undefined;
+}
+
+interface Props {
+  user: User;
+  /** Project (and task) to open first. */
+  initial?: PlanningTarget | null;
+  onOpenWhiteboard(): void;
+}
+
+export function Planning({ user, initial, onOpenWhiteboard }: Props) {
+  const [projectId, setProjectId] = useState<string | null>(initial?.projectId ?? null);
   if (projectId) {
-    return <ProjectView user={user} projectId={projectId} onBack={() => setProjectId(null)} />;
+    return (
+      <ProjectView
+        user={user}
+        projectId={projectId}
+        initialTaskId={projectId === initial?.projectId ? initial.taskId : undefined}
+        onBack={() => setProjectId(null)}
+      />
+    );
   }
   return <ProjectList user={user} onOpen={setProjectId} onOpenWhiteboard={onOpenWhiteboard} />;
 }
