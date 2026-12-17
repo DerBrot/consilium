@@ -8,6 +8,7 @@ import { authPlugin } from "./auth/plugin.js";
 import { authRoutes } from "./auth/routes.js";
 import { userRoutes } from "./users/routes.js";
 import { projectRoutes } from "./projects/routes.js";
+import { attachmentRoutes } from "./attachments/routes.js";
 import { notificationRoutes } from "./notifications/routes.js";
 import { NotificationHub } from "./notifications/hub.js";
 import { Notifier } from "./notifications/service.js";
@@ -29,7 +30,7 @@ export async function buildApp({
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: config.logger,
-    // Keep request bodies small by default; file uploads get their own route later.
+    // Keep request bodies small by default; file uploads have their own limit.
     bodyLimit: 1024 * 1024,
     trustProxy: process.env.TRUST_PROXY === "1",
   });
@@ -45,6 +46,7 @@ export async function buildApp({
   await app.register(userRoutes, { db });
   const notifier = new Notifier(db, hub, mail, config.publicUrl, app.log);
   await app.register(projectRoutes, { db, notifier });
+  await app.register(attachmentRoutes, { db, maxBytes: config.maxAttachmentBytes });
   await app.register(notificationRoutes, { notifier });
 
   return app;

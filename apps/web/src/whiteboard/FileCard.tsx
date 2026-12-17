@@ -1,8 +1,11 @@
 import { memo, useEffect, useState } from "react";
 import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { useWhiteboardActions } from "./context.js";
+import { TaskIcon } from "./icons.js";
+import { draftFromFile } from "../bridge/draft.js";
 import { Pins } from "./Pins.js";
 import type { FileFlowNode } from "./flow.js";
+import { formatBytes } from "../format.js";
 import { InfoPanel, WindowDots, formatDate, useInfoToggle } from "./CardChrome.js";
 
 /** Only these are shown inline. Everything else can only be downloaded, never opened here. */
@@ -13,12 +16,6 @@ export const INLINE_IMAGE_TYPES = new Set([
   "image/webp",
   "image/avif",
 ]);
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
 
 function useObjectUrl(blobKey: string, enabled: boolean): string | null {
   const { loadFile } = useWhiteboardActions();
@@ -47,7 +44,7 @@ function fileLabel(mimeType: string): string {
 }
 
 function FileCardComponent({ id, data, selected }: NodeProps<FileFlowNode>) {
-  const { deleteItems, loadFile, setCardCollapsed } = useWhiteboardActions();
+  const { deleteItems, loadFile, setCardCollapsed, saveAsTask } = useWhiteboardActions();
   const { file, info } = data;
   const { infoOpen, toggleInfo, closeInfo } = useInfoToggle();
   const collapsed = !!file.collapsed;
@@ -89,6 +86,14 @@ function FileCardComponent({ id, data, selected }: NodeProps<FileFlowNode>) {
         <span className="card-title file-name" title={file.fileName}>
           {file.fileName}
         </span>
+        <button
+          className="card-action nodrag"
+          aria-label="Save file as task"
+          title="Save file as task"
+          onClick={() => saveAsTask(draftFromFile(file))}
+        >
+          <TaskIcon />
+        </button>
       </header>
       {!collapsed &&
         (isImage ? (

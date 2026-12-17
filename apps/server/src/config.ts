@@ -21,6 +21,8 @@ export interface Config {
   publicUrl: string;
   /** Without SMTP, print email to the server log instead (development only). */
   logMail: boolean;
+  /** Largest file that can be attached to a task, in bytes. */
+  maxAttachmentBytes: number;
 }
 
 function flag(value: string | undefined, fallback: boolean): boolean {
@@ -43,6 +45,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mailFrom: env.MAIL_FROM ?? "Consilium <no-reply@localhost>",
     publicUrl: (env.PUBLIC_URL ?? "http://localhost:5173").replace(/\/+$/, ""),
     logMail: flag(env.LOG_MAIL, !production),
+    maxAttachmentBytes: Math.round(Number(env.MAX_ATTACHMENT_MB ?? 10) * 1024 * 1024),
   };
 }
 
@@ -60,6 +63,7 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     mailFrom: "Consilium <no-reply@test>",
     publicUrl: "http://localhost:5173",
     logMail: false,
+    maxAttachmentBytes: 1024 * 1024,
     ...overrides,
   };
 }

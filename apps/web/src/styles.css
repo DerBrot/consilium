@@ -2312,3 +2312,165 @@ textarea {
   color: color-mix(in srgb, #1e7a4c 85%, var(--text));
   font-size: 13px;
 }
+
+/* ---------- Task files ---------- */
+.attachment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-weight: 400;
+}
+.attachment-thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.attachment-thumb--file {
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+.attachment-name {
+  text-decoration: none;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attachment-name:hover {
+  color: var(--accent);
+}
+.attachment-add {
+  align-self: flex-start;
+  cursor: pointer;
+}
+.attachment-add:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Modal (save as task) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(15 20 35 / 28%);
+  backdrop-filter: blur(2px);
+}
+.modal {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 32px);
+  padding: 22px 24px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.modal h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal .button-row {
+  margin-top: 4px;
+}
+.modal a.button-primary {
+  text-decoration: none;
+}
+.send-notice {
+  padding: 10px 12px;
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ---------- Whiteboard: save as task ---------- */
+.card-action {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.55;
+  transition:
+    opacity 0.12s ease,
+    background 0.12s ease;
+}
+.card-action svg {
+  width: 16px;
+  height: 16px;
+}
+.card:hover .card-action,
+.card.is-selected .card-action,
+.card-action:focus-visible {
+  opacity: 1;
+}
+.card-action:hover {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--accent);
+}
+.selection-bubble {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+}
+.selection-bubble svg {
+  width: 15px;
+  height: 15px;
+}
+.selection-bubble:hover {
+  filter: brightness(1.08);
+}
