@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import type { SystemRole } from "@consilium/shared";
 import { useTheme, type ThemePreference } from "./theme.js";
+import { useAuth } from "./account/auth.js";
 
-export type AppArea = "planning" | "whiteboard";
+export type AppArea = "planning" | "whiteboard" | "users";
 
 interface Props {
   area: AppArea;
@@ -42,6 +44,84 @@ const WhiteboardIcon = () => (
     <path d="M11 7c5 0 2 10 2 10" />
   </svg>
 );
+
+const UsersIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5" />
+    <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.5.8 2.6 2.5 3 5.2" />
+  </svg>
+);
+
+const SignOutIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" />
+  </svg>
+);
+
+const ROLE_LABEL: Record<SystemRole, string> = {
+  admin: "Admin",
+  projectCreator: "Project creator",
+  member: "Member",
+};
+
+function AccountBox({ collapsed }: { collapsed: boolean }) {
+  const { user, logout } = useAuth();
+  if (!user) return null;
+  const initial = user.displayName.slice(0, 1).toUpperCase();
+  if (collapsed) {
+    return (
+      <button
+        className="sidebar-item"
+        aria-label={`Sign out ${user.displayName}`}
+        title={`Signed in as ${user.displayName}. Click to sign out.`}
+        onClick={() => void logout()}
+      >
+        <span className="avatar avatar--small" aria-hidden="true">
+          {initial}
+        </span>
+      </button>
+    );
+  }
+  return (
+    <div className="account-box">
+      <span className="avatar" aria-hidden="true">
+        {initial}
+      </span>
+      <div className="account-text">
+        <strong>{user.displayName}</strong>
+        <span>{ROLE_LABEL[user.systemRole]}</span>
+      </div>
+      <button
+        className="icon-button"
+        aria-label="Sign out"
+        title="Sign out"
+        onClick={() => void logout()}
+      >
+        <SignOutIcon />
+      </button>
+    </div>
+  );
+}
 
 const SunIcon = () => (
   <svg
@@ -135,6 +215,11 @@ const ITEMS: { id: AppArea; label: string; icon: ReactNode }[] = [
 ];
 
 export function Sidebar({ area, onNavigate, collapsed, onToggle }: Props) {
+  const { user } = useAuth();
+  const items =
+    user?.systemRole === "admin"
+      ? [...ITEMS, { id: "users" as const, label: "Users", icon: <UsersIcon /> }]
+      : ITEMS;
   return (
     <aside className={`sidebar${collapsed ? " is-collapsed" : ""}`} aria-label="Main">
       <div className="sidebar-brand">
@@ -144,7 +229,7 @@ export function Sidebar({ area, onNavigate, collapsed, onToggle }: Props) {
         {!collapsed && <span className="sidebar-name">Consilium</span>}
       </div>
       <nav className="sidebar-nav">
-        {ITEMS.map((item) => (
+        {items.map((item) => (
           <button
             key={item.id}
             className="sidebar-item"
@@ -159,6 +244,7 @@ export function Sidebar({ area, onNavigate, collapsed, onToggle }: Props) {
         ))}
       </nav>
       <div className="sidebar-footer">
+        <AccountBox collapsed={collapsed} />
         <ThemeSwitch collapsed={collapsed} />
         <button
           className="sidebar-toggle"

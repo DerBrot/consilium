@@ -29,11 +29,17 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * Keeps the browser's Host header so the server's same-origin check (Origin vs. Host) passes,
+ * just like a reverse proxy such as Caddy does in production.
+ */
+const API_PROXY = { "/api": { target: "http://127.0.0.1:3000", changeOrigin: false } };
+
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy()],
-  server: {
-    proxy: { "/api": "http://127.0.0.1:3000" },
-  },
+  // Both the dev server and `vite preview` forward API calls to the Consilium server.
+  server: { proxy: API_PROXY },
+  preview: { proxy: API_PROXY },
   test: {
     environment: "jsdom",
   },

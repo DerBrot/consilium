@@ -1,13 +1,27 @@
 import { lazy, Suspense, useState } from "react";
 import { Sidebar, type AppArea } from "./Sidebar.js";
+import { Planning } from "./Planning.js";
+import { UsersPage } from "./account/UsersPage.js";
+import { AuthProvider, useAuth } from "./account/auth.js";
 
 const Whiteboard = lazy(() => import("./whiteboard/Whiteboard.js"));
 
 const SIDEBAR_KEY = "consilium:sidebar-collapsed";
 
 export function App() {
-  const [area, setArea] = useState<AppArea>("planning");
+  return (
+    <AuthProvider>
+      <Shell />
+    </AuthProvider>
+  );
+}
+
+function Shell() {
+  const { user } = useAuth();
+  const [requested, setArea] = useState<AppArea>("planning");
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "1");
+  // The users page is for admins only; anyone else lands on planning.
+  const area = requested === "users" && user?.systemRole !== "admin" ? "planning" : requested;
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -19,33 +33,19 @@ export function App() {
   return (
     <div className="shell">
       <Sidebar area={area} onNavigate={setArea} collapsed={collapsed} onToggle={toggle} />
-      {area === "planning" ? (
-        <main className="content">
-          <header className="page-header">
-            <h1 id="planning-title">Planning</h1>
-            <p>Plan projects together with your team.</p>
-          </header>
-          <section className="empty-state" aria-labelledby="planning-title">
-            <div className="empty-illustration" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-            <h2>No projects yet</h2>
-            <p>
-              Projects, folders and tasks will live here. In the meantime, collect your ideas on the
-              whiteboard.
-            </p>
-            <button className="button-primary" onClick={() => setArea("whiteboard")}>
-              Open whiteboard
-            </button>
-          </section>
-        </main>
-      ) : (
+      {area === "whiteboard" ? (
         <main className="content content--canvas" aria-label="Whiteboard">
           <Suspense fallback={<p className="wb-message">Loading your board…</p>}>
             <Whiteboard />
           </Suspense>
+        </main>
+      ) : (
+        <main className="content">
+          {area === "users" ? (
+            <UsersPage />
+          ) : (
+            <Planning onOpenWhiteboard={() => setArea("whiteboard")} />
+          )}
         </main>
       )}
     </div>

@@ -5,7 +5,7 @@ A browser-based project planning tool with a private, blueprint-style whiteboard
 - **Planning**: projects, nested folders, tasks, assignees and notifications. Shared with your team through a server you (or your organisation) run.
 - **Whiteboard**: a private canvas of notes, files and images that you can connect, group into collapsible areas, arrange and search. It is stored only in your browser.
 
-> Status: Phase 2 (blueprint-style whiteboard) done, with a light and a dark theme. See [docs/roadmap.md](docs/roadmap.md).
+> Status: Phase 3 (server, accounts and roles) done. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Getting started
 
@@ -15,6 +15,12 @@ Requirements: Node.js 22+ and pnpm 10.
 pnpm install
 pnpm dev        # web on http://localhost:5173, API on http://127.0.0.1:3000
 ```
+
+`pnpm dev` starts both the web app and the server. The server keeps its data in
+an embedded database under `apps/server/data/`; no database installation is
+needed. The first account you create becomes the admin. The whiteboard works
+without an account. See [docs/architecture.md](docs/architecture.md) for server
+settings.
 
 | Command          | What it does                     |
 | ---------------- | -------------------------------- |

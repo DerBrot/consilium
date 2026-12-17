@@ -54,6 +54,49 @@ Server                                      apps/server (Fastify)
 `packages/shared` holds the data model as Zod schemas. The server validates
 every request body with them and the web app uses the same types.
 
+## Server, accounts and roles
+
+The server (`apps/server`) stores planning data in PostgreSQL through Drizzle.
+When `DATABASE_URL` is not set it starts an embedded PostgreSQL (PGlite) in
+`apps/server/data/db`, so development and small self-hosted setups need no
+separate database. Migrations in `apps/server/drizzle` run on every start;
+`pnpm --filter @consilium/server db:generate` creates new ones from the schema.
+
+Accounts:
+
+- Passwords are hashed with Argon2id. Sign-in failures always answer with the
+  same message, and unknown emails still cost one hash, so the answer does not
+  reveal which emails exist.
+- A session is a random 256-bit token in an `HttpOnly`, `SameSite=Strict`
+  cookie (`Secure` in production). The database only stores its SHA-256 hash,
+  so a database leak does not leak usable sessions. Signing out deletes it.
+- The first account on a server becomes its **admin**. Further sign-ups can be
+  turned off with `ALLOW_SIGNUP=false`.
+
+System roles decide what someone may do on the whole server:
+
+| Role            | May                                      |
+| --------------- | ---------------------------------------- |
+| Admin           | Manage users and roles, create projects  |
+| Project creator | Create projects                          |
+| Member          | Work in projects they have been added to |
+
+There is always at least one admin. Roles inside a project (owner, editor,
+viewer) arrive with projects in Phase 4.
+
+Server settings (environment variables):
+
+| Variable         | Default                     | Meaning                                         |
+| ---------------- | --------------------------- | ----------------------------------------------- |
+| `PORT`, `HOST`   | `3000`, `127.0.0.1`         | Where the API listens                           |
+| `DATABASE_URL`   | unset (embedded PostgreSQL) | PostgreSQL connection string                    |
+| `DATA_DIR`       | `./data/db`                 | Folder of the embedded database                 |
+| `ALLOW_SIGNUP`   | `true`                      | Whether new people may create accounts          |
+| `SESSION_DAYS`   | `30`                        | How long a sign-in lasts                        |
+| `SECURE_COOKIES` | `true` in production        | Send the session cookie over HTTPS only         |
+| `TRUST_PROXY`    | unset                       | Set to `1` behind a reverse proxy such as Caddy |
+| `LOG_REQUESTS`   | `true`                      | Request logging                                 |
+
 ## Technology choices
 
 | Concern       | Choice                    | Reason                                                  |
@@ -65,7 +108,7 @@ every request body with them and the web app uses the same types.
 | Local storage | IndexedDB via Dexie, OPFS | Built into browsers, handles larger files               |
 | Local crypto  | Web Crypto API            | Built in, no third-party crypto code                    |
 | API           | Fastify                   | Fast, small, good TypeScript support                    |
-| Database      | PostgreSQL + Drizzle      | Reliable relational store for projects, roles and tasks |
+| Database      | PostgreSQL + Drizzle      | Reliable relational store; PGlite when none is set up   |
 | Realtime      | WebSockets                | Instant notifications on assignment                     |
 | Validation    | Zod                       | One schema for client and server                        |
 | Deployment    | Docker Compose + Caddy    | Simple self-hosting with automatic HTTPS                |
