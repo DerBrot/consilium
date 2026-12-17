@@ -6,3 +6,7 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+
+# Embedded database of the local server
+apps/server/data/
+data/

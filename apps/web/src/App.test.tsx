@@ -1,13 +1,61 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { User } from "@consilium/shared";
 import { App } from "./App.js";
 
 vi.mock("./whiteboard/Whiteboard.js", () => ({
   default: () => <p>Whiteboard canvas</p>,
 }));
 
-beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+const ada: User = {
+  id: "00000000-0000-4000-8000-000000000001",
+  email: "ada@example.com",
+  displayName: "Ada",
+  systemRole: "admin",
+  createdAt: "2026-12-17T10:00:00.000Z",
+};
+const bob: User = {
+  ...ada,
+  id: "00000000-0000-4000-8000-000000000002",
+  displayName: "Bob",
+  email: "bob@example.com",
+  systemRole: "member",
+};
+
+type Handler = (method: string, body: unknown) => [number, unknown];
+let routes: Record<string, Handler>;
+const calls: { url: string; method: string; headers: Record<string, string>; body: unknown }[] = [];
+
+function json(status: number, data: unknown) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  calls.length = 0;
+  routes = {
+    "/api/auth/me": () => [200, { user: null }],
+    "/api/auth/status": () => [200, { signupOpen: true, firstUser: false }],
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit = {}) => {
+      const method = init.method ?? "GET";
+      const body = init.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({ url, method, headers: init.headers as Record<string, string>, body });
+      const handler = routes[url];
+      if (!handler) return json(404, { error: "Not found" });
+      return json(...handler(method, body));
+    }),
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("App shell", () => {
   it("shows planning by default and switches to the whiteboard", async () => {
@@ -32,5 +80,80 @@ describe("App shell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(screen.getByText("Consilium")).toBeTruthy();
+  });
+
+  it("explains when the server is offline but keeps the whiteboard reachable", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    render(<App />);
+    expect(await screen.findByText("The planning server can't be reached")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open whiteboard" }));
+    expect(await screen.findByText("Whiteboard canvas")).toBeTruthy();
+  });
+});
+
+describe("accounts", () => {
+  it("signs in with the request header and shows the account", async () => {
+    routes["/api/auth/login"] = (_m, body) =>
+      (body as { password: string }).password === "right password"
+        ? [200, { user: bob }]
+        : [401, { error: "Email or password is incorrect" }];
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "bob@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Email or password is incorrect");
+
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "right password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Member")).toBeTruthy();
+    expect(screen.getByText(/ask an admin to give you the Project creator role/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "New project" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Users" })).toBeNull();
+
+    const login = calls.find((c) => c.url === "/api/auth/login")!;
+    expect(login.headers["x-consilium-request"]).toBe("1");
+  });
+
+  it("sets up the first account and offers admins the users page", async () => {
+    routes["/api/auth/status"] = () => [200, { signupOpen: true, firstUser: true }];
+    routes["/api/auth/register"] = () => [201, { user: ada }];
+    routes["/api/users"] = () => [200, { users: [ada, bob] }];
+    routes[`/api/users/${bob.id}/role`] = (_m, body) => [
+      200,
+      { user: { ...bob, ...(body as object) } },
+    ];
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Set up Consilium" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Ada" } });
+    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "short" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/at least 10 characters/);
+
+    fireEvent.change(screen.getByLabelText(/^Password/), {
+      target: { value: "a long password" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    const newProject = await screen.findByRole("button", { name: "New project" });
+    expect((newProject as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Users" }));
+    const select = await screen.findByLabelText("Role of Bob");
+    fireEvent.change(select, { target: { value: "projectCreator" } });
+    await vi.waitFor(() =>
+      expect((screen.getByLabelText("Role of Bob") as HTMLSelectElement).value).toBe(
+        "projectCreator",
+      ),
+    );
+    const patch = calls.find((c) => c.method === "PATCH")!;
+    expect(patch.body).toEqual({ systemRole: "projectCreator" });
+
+    routes["/api/auth/logout"] = () => [200, { ok: true }];
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Users" })).toBeNull();
   });
 });
