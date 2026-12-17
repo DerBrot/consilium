@@ -3,14 +3,15 @@ export interface Swatch {
   value: string;
 }
 
+/** Friendly accent colours that work on light and dark backgrounds. */
 export const SWATCHES: Swatch[] = [
-  { name: "Amber", value: "#e0a43a" },
-  { name: "Green", value: "#59b38a" },
-  { name: "Blue", value: "#5a86c9" },
-  { name: "Purple", value: "#8a7fd1" },
-  { name: "Rose", value: "#c9647f" },
-  { name: "Slate", value: "#8a92a3" },
+  { name: "Sunny", value: "#f5b83d" },
+  { name: "Mint", value: "#34c38f" },
+  { name: "Sky", value: "#4c9aff" },
+  { name: "Lavender", value: "#8b7cf6" },
+  { name: "Coral", value: "#f2706b" },
+  { name: "Slate", value: "#94a3b8" },
 ];
 
-export const DEFAULT_NOTE_COLOR = "#e0a43a";
-export const DEFAULT_AREA_COLOR = "#5a86c9";
+export const DEFAULT_NOTE_COLOR = "#f5b83d";
+export const DEFAULT_AREA_COLOR = "#4c9aff";

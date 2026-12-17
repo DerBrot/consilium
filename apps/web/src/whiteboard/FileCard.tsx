@@ -3,6 +3,7 @@ import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { useWhiteboardActions } from "./context.js";
 import { Pins } from "./Pins.js";
 import type { FileFlowNode } from "./flow.js";
+import { InfoPanel, WindowDots, formatDate, useInfoToggle } from "./CardChrome.js";
 
 /** Only these are shown inline. Everything else can only be downloaded, never opened here. */
 export const INLINE_IMAGE_TYPES = new Set([
@@ -39,9 +40,17 @@ function useObjectUrl(blobKey: string, enabled: boolean): string | null {
   return url;
 }
 
+function fileLabel(mimeType: string): string {
+  if (mimeType === "application/pdf") return "PDF";
+  const sub = mimeType.split("/")[1] ?? "";
+  return (sub.split(/[.+-]/).at(-1) ?? "file").slice(0, 4).toUpperCase() || "FILE";
+}
+
 function FileCardComponent({ id, data, selected }: NodeProps<FileFlowNode>) {
-  const { deleteItems, loadFile } = useWhiteboardActions();
-  const { file } = data;
+  const { deleteItems, loadFile, setCardCollapsed } = useWhiteboardActions();
+  const { file, info } = data;
+  const { infoOpen, toggleInfo, closeInfo } = useInfoToggle();
+  const collapsed = !!file.collapsed;
   const isImage = INLINE_IMAGE_TYPES.has(file.mimeType);
   const imageUrl = useObjectUrl(file.blobKey, isImage);
 
@@ -57,39 +66,56 @@ function FileCardComponent({ id, data, selected }: NodeProps<FileFlowNode>) {
   };
 
   return (
-    <div className={`file-card${selected ? " is-selected" : ""}`} data-testid="file-card">
-      <NodeResizer isVisible={selected} minWidth={140} minHeight={90} keepAspectRatio={isImage} />
+    <div
+      className={`card file-card${selected ? " is-selected" : ""}${collapsed ? " is-collapsed" : ""}`}
+      data-testid="file-card"
+    >
+      <NodeResizer
+        isVisible={selected && !collapsed}
+        minWidth={160}
+        minHeight={100}
+        keepAspectRatio={isImage}
+      />
       <Pins />
-      <header className="file-header">
-        <span className="note-grip" aria-hidden="true">
-          ⠿
-        </span>
-        <span className="file-name" title={file.fileName}>
+      <header className="card-header">
+        <WindowDots
+          kind="file"
+          collapsed={collapsed}
+          infoOpen={infoOpen}
+          onClose={() => deleteItems([id])}
+          onToggleCollapse={() => setCardCollapsed(id, !collapsed)}
+          onToggleInfo={toggleInfo}
+        />
+        <span className="card-title file-name" title={file.fileName}>
           {file.fileName}
         </span>
-        <button
-          className="card-delete nodrag"
-          aria-label="Delete file"
-          title="Delete file"
-          onClick={() => deleteItems([id])}
-        >
-          ×
-        </button>
       </header>
-      {isImage ? (
-        <div className="file-image">
-          {imageUrl && <img src={imageUrl} alt={file.fileName} draggable={false} />}
-        </div>
-      ) : (
-        <div className="file-body">
-          <span className="file-icon" aria-hidden="true">
-            {file.mimeType === "application/pdf" ? "PDF" : "FILE"}
-          </span>
-          <span className="file-meta">{formatBytes(file.sizeBytes)}</span>
-          <button className="file-download nodrag" onClick={() => void download()}>
-            Download
-          </button>
-        </div>
+      {!collapsed &&
+        (isImage ? (
+          <div className="file-image">
+            {imageUrl && <img src={imageUrl} alt={file.fileName} draggable={false} />}
+          </div>
+        ) : (
+          <div className="file-body">
+            <span className="file-icon" aria-hidden="true">
+              {fileLabel(file.mimeType)}
+            </span>
+            <span className="file-meta">{formatBytes(file.sizeBytes)}</span>
+            <button className="button-soft nodrag" onClick={() => void download()}>
+              Download
+            </button>
+          </div>
+        ))}
+      {infoOpen && (
+        <InfoPanel
+          info={info}
+          onClose={closeInfo}
+          rows={[
+            ["Added", formatDate(file.createdAt)],
+            ["Type", file.mimeType],
+            ["Size", formatBytes(file.sizeBytes)],
+          ]}
+        />
       )}
     </div>
   );

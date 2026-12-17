@@ -7,13 +7,17 @@ import { ColorPicker } from "./ColorPicker.js";
 import { DEFAULT_NOTE_COLOR } from "./colors.js";
 import { Pins } from "./Pins.js";
 import type { NoteFlowNode } from "./flow.js";
+import { InfoPanel, WindowDots, formatDate, useInfoToggle } from "./CardChrome.js";
+import { plainText } from "./search.js";
 
 const SAVE_DELAY_MS = 400;
 const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 
 function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
-  const { updateNote, deleteItems } = useWhiteboardActions();
-  const { note } = data;
+  const { updateNote, deleteItems, setCardCollapsed } = useWhiteboardActions();
+  const { note, info } = data;
+  const { infoOpen, toggleInfo, closeInfo } = useInfoToggle();
+  const collapsed = !!note.collapsed;
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef<JSONContent | null>(null);
 
@@ -57,19 +61,30 @@ function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
   );
 
   const color = note.color ?? DEFAULT_NOTE_COLOR;
+  const text = plainText(note.content);
+  const words = text.split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className={`note-card${selected ? " is-selected" : ""}`} data-testid="note-card">
-      <NodeResizer isVisible={selected} minWidth={160} minHeight={100} />
+    <div
+      className={`card note-card${selected ? " is-selected" : ""}${collapsed ? " is-collapsed" : ""}`}
+      style={{ ["--card-color" as string]: color }}
+      data-testid="note-card"
+    >
+      <NodeResizer isVisible={selected && !collapsed} minWidth={180} minHeight={110} />
       <Pins />
-      <header className="note-header" style={{ background: color }}>
-        <span className="note-grip" aria-hidden="true">
-          ⠿
-        </span>
+      <header className="card-header">
+        <WindowDots
+          kind="note"
+          collapsed={collapsed}
+          infoOpen={infoOpen}
+          onClose={() => deleteItems([id])}
+          onToggleCollapse={() => setCardCollapsed(id, !collapsed)}
+          onToggleInfo={toggleInfo}
+        />
         <input
           // Remount when the title changes from outside (e.g. undo).
           key={note.title}
-          className="note-title nodrag"
+          className="card-title nodrag"
           placeholder="Untitled"
           aria-label="Note title"
           defaultValue={note.title}
@@ -81,16 +96,20 @@ function NoteCardComponent({ id, data, selected }: NodeProps<NoteFlowNode>) {
           }}
         />
         <ColorPicker value={color} onChange={(c) => updateNote(id, { color: c })} />
-        <button
-          className="card-delete nodrag"
-          aria-label="Delete note"
-          title="Delete note"
-          onClick={() => deleteItems([id])}
-        >
-          ×
-        </button>
       </header>
-      <EditorContent editor={editor} className="note-body nodrag nowheel" />
+      <EditorContent editor={editor} className="note-body nodrag nowheel" hidden={collapsed} />
+      {infoOpen && (
+        <InfoPanel
+          info={info}
+          onClose={closeInfo}
+          rows={[
+            ["Created", formatDate(note.createdAt)],
+            ["Last edited", formatDate(note.updatedAt)],
+            ["Words", String(words)],
+            ["Characters", String(text.length)],
+          ]}
+        />
+      )}
     </div>
   );
 }

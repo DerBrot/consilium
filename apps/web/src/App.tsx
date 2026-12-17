@@ -21,9 +21,24 @@ export function App() {
       <Sidebar area={area} onNavigate={setArea} collapsed={collapsed} onToggle={toggle} />
       {area === "planning" ? (
         <main className="content">
-          <section aria-labelledby="planning-title">
+          <header className="page-header">
             <h1 id="planning-title">Planning</h1>
-            <p>Projects, folders and tasks will appear here.</p>
+            <p>Plan projects together with your team.</p>
+          </header>
+          <section className="empty-state" aria-labelledby="planning-title">
+            <div className="empty-illustration" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <h2>No projects yet</h2>
+            <p>
+              Projects, folders and tasks will live here. In the meantime, collect your ideas on the
+              whiteboard.
+            </p>
+            <button className="button-primary" onClick={() => setArea("whiteboard")}>
+              Open whiteboard
+            </button>
           </section>
         </main>
       ) : (
