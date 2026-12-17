@@ -89,8 +89,24 @@ System roles decide what someone may do on the whole server:
 | Project creator | Create projects                          |
 | Member          | Work in projects they have been added to |
 
-There is always at least one admin. Roles inside a project (owner, editor,
-viewer) arrive with projects in Phase 4.
+There is always at least one admin.
+
+## Projects
+
+Inside a project every member has a project role:
+
+| Role   | May                                                         |
+| ------ | ----------------------------------------------------------- |
+| Owner  | Everything below, plus manage members, rename and delete it |
+| Editor | Create, edit and delete folders and tasks                   |
+| Viewer | Read the project                                            |
+
+The creator becomes the first owner, and a project always keeps at least one
+owner. Every project route checks membership first; people who aren't members
+get `404`, so they can't tell that a project exists. Owners add people by the
+email of their existing account. Tasks can only be assigned to members, and
+assignments are removed when someone leaves. Deleting a folder deletes its
+subfolders; their tasks stay in the project as "Unsorted".
 
 Server settings (environment variables):
 

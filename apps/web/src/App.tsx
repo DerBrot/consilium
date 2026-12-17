@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { Sidebar, type AppArea } from "./Sidebar.js";
-import { Planning } from "./Planning.js";
+import { Planning } from "./planning/Planning.js";
 import { UsersPage } from "./account/UsersPage.js";
 import { AuthGate } from "./account/AuthGate.js";
 import { AuthProvider } from "./account/auth.js";

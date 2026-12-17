@@ -7,6 +7,7 @@ import type { Db } from "./db/index.js";
 import { authPlugin } from "./auth/plugin.js";
 import { authRoutes } from "./auth/routes.js";
 import { userRoutes } from "./users/routes.js";
+import { projectRoutes } from "./projects/routes.js";
 
 export interface AppDeps {
   config: Config;
@@ -30,6 +31,7 @@ export async function buildApp({ config, db }: AppDeps): Promise<FastifyInstance
   app.get("/api/health", async () => ({ status: "ok" }));
   await app.register(authRoutes, { db, config });
   await app.register(userRoutes, { db });
+  await app.register(projectRoutes, { db });
 
   return app;
 }
