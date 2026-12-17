@@ -5,7 +5,7 @@ A browser-based project planning tool with a private, blueprint-style whiteboard
 - **Planning**: projects, nested folders, tasks, assignees and notifications. Shared with your team through a server you (or your organisation) run.
 - **Whiteboard**: a private canvas of notes, files and images that you can connect, group into collapsible areas, arrange and search. It is stored only in your browser.
 
-> Status: Phase 5 in progress: in-app notifications done, email next. See [docs/roadmap.md](docs/roadmap.md).
+> Status: Phase 5 done (notifications, email, password reset). Next: Phase 6, whiteboard to task. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Getting started
 
@@ -19,7 +19,9 @@ pnpm dev        # web on http://localhost:5173, API on http://127.0.0.1:3000
 `pnpm dev` starts both the web app and the server. The server keeps its data in
 an embedded database under `apps/server/data/`; no database installation is
 needed. The first account you create becomes the admin. Everything, including
-the whiteboard, needs a signed-in account. See [docs/architecture.md](docs/architecture.md) for server
+the whiteboard, needs a signed-in account. Emails (invitations, assignments,
+password reset) need `SMTP_URL`; without it the development server prints them,
+including reset links, to its console. See [docs/architecture.md](docs/architecture.md) for server
 settings.
 
 | Command          | What it does                     |

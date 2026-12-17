@@ -3,6 +3,9 @@ import type { NotificationKind, NotificationView, NotifiedTaskChange } from "@co
 import type { Db } from "../db/index.js";
 import { notifications, projects, tasks, users } from "../db/schema.js";
 import type { NotificationHub } from "./hub.js";
+import type { FastifyBaseLogger } from "fastify";
+import type { Mailer } from "../mail/mailer.js";
+import { addedToProjectMail, taskAssignedMail } from "../mail/templates.js";
 
 export interface NewNotification {
   userId: string;
@@ -20,6 +23,9 @@ export class Notifier {
   constructor(
     private readonly db: Db,
     readonly hub: NotificationHub,
+    private readonly mailer: Mailer,
+    private readonly publicUrl: string,
+    private readonly log: FastifyBaseLogger,
   ) {}
 
   async notify(entries: NewNotification[]): Promise<void> {
@@ -46,6 +52,34 @@ export class Notifier {
       ),
     );
     for (const view of views) this.hub.publish(view);
+    // Email is only for the important kinds, and never delays the request.
+    void this.email(views.filter((v) => v.kind !== "taskUpdated")).catch((error: unknown) =>
+      this.log.error({ error }, "Could not send notification email"),
+    );
+  }
+
+  private async email(views: NotificationView[]): Promise<void> {
+    if (!this.mailer.enabled || views.length === 0) return;
+    const recipients = await this.db
+      .select({ id: users.id, email: users.email })
+      .from(users)
+      .where(
+        and(
+          inArray(users.id, [...new Set(views.map((v) => v.userId))]),
+          eq(users.emailNotifications, true),
+        ),
+      );
+    const emailOf = new Map(recipients.map((r) => [r.id, r.email]));
+    for (const v of views) {
+      const to = emailOf.get(v.userId);
+      if (!to) continue;
+      const url = `${this.publicUrl}/#project=${v.projectId}${v.taskId ? `&task=${v.taskId}` : ""}`;
+      await this.mailer.send(
+        v.kind === "addedToProject"
+          ? addedToProjectMail(to, v.actorName, v.projectName, url)
+          : taskAssignedMail(to, v.actorName, v.taskTitle ?? "a task", v.projectName, url),
+      );
+    }
   }
 
   async list(

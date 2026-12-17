@@ -5,7 +5,7 @@ import { useAuth } from "./account/auth.js";
 import { NotificationBell } from "./notifications/NotificationBell.js";
 import type { NotificationView } from "@consilium/shared";
 
-export type AppArea = "planning" | "calendar" | "whiteboard" | "users";
+export type AppArea = "planning" | "calendar" | "whiteboard" | "users" | "account";
 
 interface Props {
   area: AppArea;
@@ -104,7 +104,15 @@ const ROLE_LABEL: Record<SystemRole, string> = {
   member: "Member",
 };
 
-function AccountBox({ collapsed }: { collapsed: boolean }) {
+function AccountBox({
+  collapsed,
+  active,
+  onOpen,
+}: {
+  collapsed: boolean;
+  active: boolean;
+  onOpen(): void;
+}) {
   const { user, logout } = useAuth();
   if (!user) return null;
   const initial = user.displayName.slice(0, 1).toUpperCase();
@@ -124,13 +132,21 @@ function AccountBox({ collapsed }: { collapsed: boolean }) {
   }
   return (
     <div className="account-box">
-      <span className="avatar" aria-hidden="true">
-        {initial}
-      </span>
-      <div className="account-text">
-        <strong>{user.displayName}</strong>
-        <span>{ROLE_LABEL[user.systemRole]}</span>
-      </div>
+      <button
+        className="account-open"
+        aria-label="Account settings"
+        aria-pressed={active}
+        title="Account settings"
+        onClick={onOpen}
+      >
+        <span className="avatar" aria-hidden="true">
+          {initial}
+        </span>
+        <span className="account-text">
+          <strong>{user.displayName}</strong>
+          <span>{ROLE_LABEL[user.systemRole]}</span>
+        </span>
+      </button>
       <button
         className="icon-button"
         aria-label="Sign out"
@@ -266,7 +282,11 @@ export function Sidebar({ area, onNavigate, collapsed, onToggle, onOpenNotificat
       </nav>
       <div className="sidebar-footer">
         <NotificationBell collapsed={collapsed} onOpen={onOpenNotification} />
-        <AccountBox collapsed={collapsed} />
+        <AccountBox
+          collapsed={collapsed}
+          active={area === "account"}
+          onOpen={() => onNavigate("account")}
+        />
         <ThemeSwitch collapsed={collapsed} />
         <button
           className="sidebar-toggle"

@@ -13,6 +13,14 @@ export interface Config {
   allowSignup: boolean;
   sessionDays: number;
   logger: boolean;
+  /** SMTP connection, e.g. smtps://user:pass@mail.example.com:465. Without it no email is sent. */
+  smtpUrl: string | null;
+  /** Sender address of outgoing email. */
+  mailFrom: string;
+  /** Address people open Consilium at; used for links in email. */
+  publicUrl: string;
+  /** Without SMTP, print email to the server log instead (development only). */
+  logMail: boolean;
 }
 
 function flag(value: string | undefined, fallback: boolean): boolean {
@@ -31,6 +39,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     allowSignup: flag(env.ALLOW_SIGNUP, true),
     sessionDays: Number(env.SESSION_DAYS ?? 30),
     logger: flag(env.LOG_REQUESTS, true),
+    smtpUrl: env.SMTP_URL || null,
+    mailFrom: env.MAIL_FROM ?? "Consilium <no-reply@localhost>",
+    publicUrl: (env.PUBLIC_URL ?? "http://localhost:5173").replace(/\/+$/, ""),
+    logMail: flag(env.LOG_MAIL, !production),
   };
 }
 
@@ -44,6 +56,10 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
     allowSignup: true,
     sessionDays: 30,
     logger: false,
+    smtpUrl: null,
+    mailFrom: "Consilium <no-reply@test>",
+    publicUrl: "http://localhost:5173",
+    logMail: false,
     ...overrides,
   };
 }

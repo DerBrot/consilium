@@ -12,6 +12,7 @@ const ada: User = {
   email: "ada@example.com",
   displayName: "Ada",
   systemRole: "admin",
+  emailNotifications: true,
   createdAt: "2026-12-17T10:00:00.000Z",
 };
 const bob: User = {
@@ -38,7 +39,7 @@ beforeEach(() => {
   calls.length = 0;
   routes = {
     "/api/auth/me": () => [200, { user: null }],
-    "/api/auth/status": () => [200, { signupOpen: true, firstUser: false }],
+    "/api/auth/status": () => [200, { signupOpen: true, firstUser: false, mailEnabled: true }],
     "/api/projects": () => [200, { projects: [] }],
   };
   vi.stubGlobal(
@@ -179,5 +180,43 @@ describe("accounts", () => {
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Users" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Whiteboard" })).toBeNull();
+  });
+});
+
+describe("password reset", () => {
+  it("offers a reset link and sets a new password from the emailed link", async () => {
+    routes["/api/auth/forgot"] = () => [200, { ok: true }];
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Forgot your password?" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "bob@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send link" }));
+    expect(await screen.findByText(/we've sent a link/)).toBeTruthy();
+    expect(calls.find((c) => c.url === "/api/auth/forgot")!.body).toEqual({
+      email: "bob@example.com",
+    });
+    cleanup();
+
+    history.replaceState(null, "", "/#reset=abcdefghijklmnopqrstuvwxyz0123456789");
+    routes["/api/auth/reset"] = () => [200, { user: bob }];
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Choose a new password" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^New password/), {
+      target: { value: "a brand new password" },
+    });
+    fireEvent.change(screen.getByLabelText("Repeat new password"), {
+      target: { value: "a brand new pasword" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save password and sign in" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/don't match/);
+    fireEvent.change(screen.getByLabelText("Repeat new password"), {
+      target: { value: "a brand new password" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save password and sign in" }));
+    expect(await screen.findByRole("heading", { name: "Planning" })).toBeTruthy();
+    expect(location.hash).toBe("");
+    expect(calls.find((c) => c.url === "/api/auth/reset")!.body).toEqual({
+      token: "abcdefghijklmnopqrstuvwxyz0123456789",
+      password: "a brand new password",
+    });
   });
 });

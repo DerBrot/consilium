@@ -54,7 +54,7 @@ describe("accounts", () => {
   it("makes the first account an admin and later ones members", async () => {
     const app = await setup();
     const status = await app.inject({ method: "GET", url: "/api/auth/status" });
-    expect(status.json()).toEqual({ signupOpen: true, firstUser: true });
+    expect(status.json()).toEqual({ signupOpen: true, firstUser: true, mailEnabled: false });
 
     const first = await register(app, "Admin@Example.com", "Ada");
     expect(first.response.statusCode).toBe(201);
@@ -122,7 +122,7 @@ describe("accounts", () => {
     const app = await setup({ allowSignup: false });
     expect((await register(app, "a@example.com")).response.statusCode).toBe(201);
     const status = await app.inject({ method: "GET", url: "/api/auth/status" });
-    expect(status.json()).toEqual({ signupOpen: false, firstUser: false });
+    expect(status.json()).toEqual({ signupOpen: false, firstUser: false, mailEnabled: false });
     expect((await register(app, "b@example.com")).response.statusCode).toBe(403);
   });
 
