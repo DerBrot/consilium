@@ -4,7 +4,7 @@ import type { User } from "@consilium/shared";
 import { App } from "./App.js";
 
 vi.mock("./whiteboard/Whiteboard.js", () => ({
-  default: () => <p>Whiteboard canvas</p>,
+  default: ({ userId }: { userId: string }) => <p>Whiteboard canvas of {userId}</p>,
 }));
 
 const ada: User = {
@@ -58,20 +58,24 @@ afterEach(() => {
 });
 
 describe("App shell", () => {
-  it("shows planning by default and switches to the whiteboard", async () => {
+  beforeEach(() => {
+    routes["/api/auth/me"] = () => [200, { user: bob }];
+  });
+
+  it("shows planning by default and switches to the account's whiteboard", async () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Planning" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Planning" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Whiteboard" }));
-    expect(await screen.findByText("Whiteboard canvas")).toBeTruthy();
+    expect(await screen.findByText(`Whiteboard canvas of ${bob.id}`)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Whiteboard" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
   });
 
-  it("collapses and expands the sidebar and remembers the choice", () => {
+  it("collapses and expands the sidebar and remembers the choice", async () => {
     render(<App />);
-    expect(screen.getByText("Consilium")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Collapse sidebar" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
     expect(screen.queryByText("Consilium")).toBeNull();
@@ -81,13 +85,30 @@ describe("App shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(screen.getByText("Consilium")).toBeTruthy();
   });
+});
 
-  it("explains when the server is offline but keeps the whiteboard reachable", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+describe("signed out", () => {
+  it("hides every feature behind the sign-in page", async () => {
     render(<App />);
-    expect(await screen.findByText("The planning server can't be reached")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Open whiteboard" }));
-    expect(await screen.findByText("Whiteboard canvas")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Whiteboard" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Planning" })).toBeNull();
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
+
+  it("shows only a retry when the server is offline", async () => {
+    const failing = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", failing);
+    render(<App />);
+    expect(await screen.findByText("The server can't be reached")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Whiteboard" })).toBeNull();
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json(200, { user: bob })),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Whiteboard" })).toBeTruthy();
   });
 });
 
@@ -155,5 +176,6 @@ describe("accounts", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Users" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Whiteboard" })).toBeNull();
   });
 });

@@ -2,7 +2,9 @@ import { lazy, Suspense, useState } from "react";
 import { Sidebar, type AppArea } from "./Sidebar.js";
 import { Planning } from "./Planning.js";
 import { UsersPage } from "./account/UsersPage.js";
-import { AuthProvider, useAuth } from "./account/auth.js";
+import { AuthGate } from "./account/AuthGate.js";
+import { AuthProvider } from "./account/auth.js";
+import type { User } from "@consilium/shared";
 
 const Whiteboard = lazy(() => import("./whiteboard/Whiteboard.js"));
 
@@ -11,17 +13,17 @@ const SIDEBAR_KEY = "consilium:sidebar-collapsed";
 export function App() {
   return (
     <AuthProvider>
-      <Shell />
+      <AuthGate>{(user) => <Shell key={user.id} user={user} />}</AuthGate>
     </AuthProvider>
   );
 }
 
-function Shell() {
-  const { user } = useAuth();
+/** Everything behind sign-in. Keyed by account, so nothing carries over between accounts. */
+function Shell({ user }: { user: User }) {
   const [requested, setArea] = useState<AppArea>("planning");
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "1");
   // The users page is for admins only; anyone else lands on planning.
-  const area = requested === "users" && user?.systemRole !== "admin" ? "planning" : requested;
+  const area = requested === "users" && user.systemRole !== "admin" ? "planning" : requested;
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -36,7 +38,7 @@ function Shell() {
       {area === "whiteboard" ? (
         <main className="content content--canvas" aria-label="Whiteboard">
           <Suspense fallback={<p className="wb-message">Loading your board…</p>}>
-            <Whiteboard />
+            <Whiteboard userId={user.id} />
           </Suspense>
         </main>
       ) : (
@@ -44,7 +46,7 @@ function Shell() {
           {area === "users" ? (
             <UsersPage />
           ) : (
-            <Planning onOpenWhiteboard={() => setArea("whiteboard")} />
+            <Planning user={user} onOpenWhiteboard={() => setArea("whiteboard")} />
           )}
         </main>
       )}

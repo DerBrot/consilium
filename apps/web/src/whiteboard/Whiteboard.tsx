@@ -619,7 +619,15 @@ function Canvas({ store, initial }: CanvasProps) {
   );
 }
 
-export default function Whiteboard({ store = getWhiteboardStore() }: { store?: WhiteboardStore }) {
+/** The signed-in account's private whiteboard. `store` replaces the account's store in tests. */
+export default function Whiteboard({
+  userId,
+  store: given,
+}: {
+  userId: string;
+  store?: WhiteboardStore;
+}) {
+  const store = given ?? getWhiteboardStore(userId);
   const [state, setState] = useState<BoardState | null>(null);
   const [error, setError] = useState<string | null>(null);
 

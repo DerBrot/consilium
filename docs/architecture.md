@@ -18,6 +18,14 @@ the server themselves (Docker Compose, Phase 7). End-to-end encryption of
 projects is a later option (Phase 8); the data model uses client-generated UUIDs
 so that this stays possible.
 
+The whole app, the whiteboard included, is only shown after signing in. Each
+account gets its own whiteboard database in the browser
+(`consilium-whiteboard-<user id>`), so people who share a browser don't see each
+other's boards in the app. A board created before accounts existed moves to the
+first account that opens its whiteboard. This separation is not encryption:
+someone with access to the browser profile can still read the stored data,
+which the optional passphrase encryption (Phase 7) addresses.
+
 Local data is lost if the user clears their browser data, so the whiteboard
 offers export/import of each board as a backup file, including file contents.
 
