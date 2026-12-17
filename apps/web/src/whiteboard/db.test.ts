@@ -1,7 +1,14 @@
 // @vitest-environment node
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { WhiteboardDb, WhiteboardStore } from "./db.js";
+import Dexie from "dexie";
+import {
+  closeWhiteboardStores,
+  getWhiteboardStore,
+  LEGACY_DB_NAME,
+  WhiteboardDb,
+  WhiteboardStore,
+} from "./db.js";
 import { addArea, addFile, addNote, connect, deleteItems, updateNote } from "./model.js";
 
 let db: WhiteboardDb;
@@ -109,5 +116,47 @@ describe("WhiteboardStore", () => {
     await store.saveDiff(s0, s1);
     expect(await store.removeOrphanedFiles()).toBe(1);
     expect(await store.getFile(used)).toBeDefined();
+  });
+});
+
+describe("whiteboards per account", () => {
+  afterEach(async () => {
+    closeWhiteboardStores();
+    for (const name of await Dexie.getDatabaseNames()) await Dexie.delete(name);
+  });
+
+  it("keeps each account's board separate", async () => {
+    const ada = getWhiteboardStore("ada");
+    const bob = getWhiteboardStore("bob");
+    const adaBoard = await ada.getOrCreateDefaultBoard();
+    const before = await ada.loadState(adaBoard.id);
+    await ada.saveDiff(before, addNote(before, { x: 0, y: 0 })[0]);
+
+    const bobBoard = await bob.getOrCreateDefaultBoard();
+    expect(bobBoard.id).not.toBe(adaBoard.id);
+    expect(Object.keys((await bob.loadState(bobBoard.id)).nodes)).toHaveLength(0);
+    expect(Object.keys((await ada.loadState(adaBoard.id)).nodes)).toHaveLength(1);
+  });
+
+  it("moves a board from before accounts to the first account that opens its whiteboard", async () => {
+    const legacyDb = new WhiteboardDb(LEGACY_DB_NAME);
+    const legacy = new WhiteboardStore(legacyDb);
+    const old = await legacy.getOrCreateDefaultBoard();
+    const before = await legacy.loadState(old.id);
+    await legacy.saveDiff(before, addNote(before, { x: 0, y: 0 })[0]);
+    const fileKey = await legacy.putFile(new Blob(["hi"], { type: "text/plain" }));
+    legacyDb.close();
+
+    const ada = getWhiteboardStore("ada");
+    const board = await ada.getOrCreateDefaultBoard();
+    expect(board.id).toBe(old.id);
+    expect(Object.keys((await ada.loadState(board.id)).nodes)).toHaveLength(1);
+    expect(await Dexie.exists(LEGACY_DB_NAME)).toBe(false);
+    expect(await ada.getFile(fileKey)).toBeTruthy();
+
+    const bob = getWhiteboardStore("bob");
+    expect(
+      Object.keys((await bob.loadState((await bob.getOrCreateDefaultBoard()).id)).nodes),
+    ).toHaveLength(0);
   });
 });

@@ -18,8 +18,8 @@ pnpm dev        # web on http://localhost:5173, API on http://127.0.0.1:3000
 
 `pnpm dev` starts both the web app and the server. The server keeps its data in
 an embedded database under `apps/server/data/`; no database installation is
-needed. The first account you create becomes the admin. The whiteboard works
-without an account. See [docs/architecture.md](docs/architecture.md) for server
+needed. The first account you create becomes the admin. Everything, including
+the whiteboard, needs a signed-in account. See [docs/architecture.md](docs/architecture.md) for server
 settings.
 
 | Command          | What it does                     |

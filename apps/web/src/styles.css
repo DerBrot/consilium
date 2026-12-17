@@ -991,20 +991,8 @@ input.card-title:focus {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.auth-badge {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  font-size: 22px;
-  font-weight: 700;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
-}
 .auth-card h2 {
-  margin: 20px 0 6px;
+  margin: 0 0 6px;
   font-size: 22px;
   letter-spacing: -0.01em;
 }
@@ -1187,4 +1175,34 @@ input.card-title:focus {
 }
 .user-table select {
   padding: 6px 10px;
+}
+
+.auth-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 48px 20px;
+  background:
+    radial-gradient(
+      circle at 15% 10%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      color-mix(in srgb, var(--accent-2) 14%, transparent),
+      transparent 40%
+    ),
+    var(--bg);
+}
+.auth-page > .muted {
+  text-align: center;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.auth-page .auth-card {
+  margin-top: 28px;
 }

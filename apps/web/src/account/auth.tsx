@@ -69,6 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async logout() {
         await api("/api/auth/logout", { method: "POST" }).catch(() => undefined);
         setState({ status: "signedOut" });
+        // Release the whiteboard database of the account that just signed out.
+        void import("../whiteboard/db.js").then((m) => m.closeWhiteboardStores());
       },
     }),
     [state, refresh],

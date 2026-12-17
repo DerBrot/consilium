@@ -72,10 +72,49 @@ function fromBase64(data: string): Uint8Array<ArrayBuffer> {
 }
 
 export class WhiteboardStore {
-  constructor(private readonly db: WhiteboardDb) {}
+  /**
+   * @param legacyDbName A database from before boards were kept per account. On first use its
+   *   board moves into this store, as long as this store is still empty.
+   */
+  constructor(
+    private readonly db: WhiteboardDb,
+    private readonly legacyDbName?: string,
+  ) {}
+
+  private async adoptLegacyBoard(): Promise<void> {
+    const name = this.legacyDbName;
+    if (!name || !(await Dexie.exists(name))) return;
+    if ((await this.db.boards.count()) > 0) return;
+    const legacy = new WhiteboardDb(name);
+    try {
+      const [boards, nodes, areas, connections, files] = await Promise.all([
+        legacy.boards.toArray(),
+        legacy.nodes.toArray(),
+        legacy.areas.toArray(),
+        legacy.connections.toArray(),
+        legacy.files.toArray(),
+      ]);
+      const { db } = this;
+      await db.transaction(
+        "rw",
+        [db.boards, db.nodes, db.areas, db.connections, db.files],
+        async () => {
+          await db.boards.bulkAdd(boards);
+          await db.nodes.bulkAdd(nodes);
+          await db.areas.bulkAdd(areas);
+          await db.connections.bulkAdd(connections);
+          await db.files.bulkAdd(files);
+        },
+      );
+    } finally {
+      legacy.close();
+    }
+    await Dexie.delete(name);
+  }
 
   /** Returns the first board, creating one if the user has none yet. */
   async getOrCreateDefaultBoard(): Promise<Board> {
+    await this.adoptLegacyBoard();
     return this.db.transaction("rw", this.db.boards, async () => {
       const existing = await this.db.boards.toCollection().first();
       if (existing) return existing;
@@ -204,9 +243,28 @@ export class WhiteboardStore {
   }
 }
 
-let defaultStore: WhiteboardStore | undefined;
+/** Name of the single shared database used before whiteboards were kept per account. */
+export const LEGACY_DB_NAME = "consilium-whiteboard";
 
-export function getWhiteboardStore(): WhiteboardStore {
-  defaultStore ??= new WhiteboardStore(new WhiteboardDb());
-  return defaultStore;
+const stores = new Map<string, { store: WhiteboardStore; db: WhiteboardDb }>();
+
+/**
+ * The whiteboard of one account in this browser. Each account gets its own database, so people
+ * who share a browser profile don't see each other's boards in the app. The first account that
+ * opens its whiteboard takes over a board created before this separation existed.
+ */
+export function getWhiteboardStore(userId: string): WhiteboardStore {
+  let entry = stores.get(userId);
+  if (!entry) {
+    const db = new WhiteboardDb(`${LEGACY_DB_NAME}-${userId}`);
+    entry = { db, store: new WhiteboardStore(db, LEGACY_DB_NAME) };
+    stores.set(userId, entry);
+  }
+  return entry.store;
+}
+
+/** Closes every open whiteboard database, e.g. after signing out. */
+export function closeWhiteboardStores(): void {
+  for (const { db } of stores.values()) db.close();
+  stores.clear();
 }

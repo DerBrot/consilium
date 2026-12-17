@@ -54,9 +54,6 @@ export function AuthScreen() {
 
   return (
     <section className="auth-card" aria-labelledby="auth-title">
-      <div className="auth-badge" aria-hidden="true">
-        C
-      </div>
       <h2 id="auth-title">
         {registering
           ? status?.firstUser
@@ -69,7 +66,7 @@ export function AuthScreen() {
           ? status?.firstUser
             ? "You're the first person here, so your account will manage this server."
             : "Create an account to plan projects with your team."
-          : "Sign in to see your projects. Your whiteboard works without an account."}
+          : "Sign in to your projects and your private whiteboard."}
       </p>
 
       <form className="auth-form" onSubmit={submit} noValidate>
