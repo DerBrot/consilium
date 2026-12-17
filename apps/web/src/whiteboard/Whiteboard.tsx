@@ -60,6 +60,8 @@ import {
 import { downloadBackup, readBackupFile } from "./backup.js";
 import * as Icons from "./icons.js";
 import { useTheme } from "../theme.js";
+import { draftFromCards, type TaskDraft } from "../bridge/draft.js";
+import { SaveAsTaskDialog } from "../bridge/SaveAsTaskDialog.js";
 
 const nodeTypes = { note: NoteCard, file: FileCard, area: AreaNode };
 const edgeTypes = { labeled: LabeledEdge };
@@ -132,6 +134,7 @@ function Canvas({ store, initial }: CanvasProps) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [snap, setSnap] = useState(() => localStorage.getItem(SNAP_KEY) === "1");
   const [status, setStatus] = useState<string | null>(null);
+  const [draft, setDraft] = useState<TaskDraft | null>(null);
 
   // `boardRef` is what the user sees right now (including an unfinished drag);
   // `committedRef` is the last state recorded in history and saved to disk.
@@ -230,6 +233,7 @@ function Canvas({ store, initial }: CanvasProps) {
       setConnectionLabel: (id: string, label: string) =>
         apply((s) => setConnectionLabel(s, id, label)),
       loadFile: (key: string) => store.getFile(key),
+      saveAsTask: (d: TaskDraft) => setDraft(d),
     }),
     [apply, store],
   );
@@ -424,6 +428,10 @@ function Canvas({ store, initial }: CanvasProps) {
 
   const alignSelected = (how: Alignment) => apply((s) => align(s, selectedItems, how));
   const multi = selectedItems.length >= 2;
+  const selectedCards = selectedItems.flatMap((id) => {
+    const node = board.nodes[id];
+    return node ? [node] : [];
+  });
 
   return (
     <WhiteboardActionsContext.Provider value={actions}>
@@ -600,6 +608,17 @@ function Canvas({ store, initial }: CanvasProps) {
               <ToolButton label="Group in an area" onClick={addAreaAction}>
                 <Icons.AreaIcon />
               </ToolButton>
+              {selectedCards.length > 0 && (
+                <>
+                  <span className="wb-rail-sep" />
+                  <ToolButton
+                    label="Save selection as one task"
+                    onClick={() => setDraft(draftFromCards(selectedCards))}
+                  >
+                    <Icons.TaskIcon />
+                  </ToolButton>
+                </>
+              )}
             </Panel>
           )}
 
@@ -615,6 +634,13 @@ function Canvas({ store, initial }: CanvasProps) {
           )}
         </ReactFlow>
       </div>
+      {draft && (
+        <SaveAsTaskDialog
+          draft={draft}
+          loadFile={actions.loadFile}
+          onClose={() => setDraft(null)}
+        />
+      )}
     </WhiteboardActionsContext.Provider>
   );
 }

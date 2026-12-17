@@ -10,6 +10,6 @@ Each phase ends with something usable in the browser.
 | 3     | Server, accounts, system roles (who may create projects), user administration                                    | Done   |
 | 4     | Planning core: projects, project roles, members, folders, tasks, assignees                                       | Done   |
 | 5     | Notifications: realtime in-app, optional email (also enables password reset)                                     | Done   |
-| 6     | Bridge: save selected text, notes and files as tasks                                                             |        |
+| 6     | Bridge: save selected text, notes and files as tasks                                                             | Done   |
 | 7     | Security review, optional passphrase encryption of the whiteboard, hosting, legal pages, self-hosting package    |        |
 | 8     | Later: end-to-end encryption, offline PWA, German UI                                                             |        |

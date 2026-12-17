@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Folder, MemberInfo, Task, TaskStatus, UpdateTaskRequest } from "@consilium/shared";
-import { initial, STATUS_LABELS } from "./labels.js";
+import { folderPath, initial, STATUS_LABELS } from "./labels.js";
+import { AttachmentList } from "./AttachmentList.js";
 
 interface Props {
   task: Task;
@@ -125,6 +126,8 @@ export function TaskPanel({ task, folders, members, canEdit, onChange, onDelete,
         />
       </label>
 
+      <AttachmentList projectId={task.projectId} taskId={task.id} canEdit={canEdit} />
+
       <p className="muted small">Created {new Date(task.createdAt).toLocaleString()}</p>
 
       {canEdit &&
@@ -147,16 +150,4 @@ export function TaskPanel({ task, folders, members, canEdit, onChange, onDelete,
         ))}
     </aside>
   );
-}
-
-function folderPath(folder: Folder, folders: Folder[]): string {
-  const names = [folder.name];
-  for (
-    let parent = folders.find((f) => f.id === folder.parentId);
-    parent && names.length < 10;
-    parent = folders.find((f) => f.id === parent!.parentId)
-  ) {
-    names.unshift(parent.name);
-  }
-  return names.join(" / ");
 }

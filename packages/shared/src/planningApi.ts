@@ -129,3 +129,19 @@ export const NotificationList = z.object({
   unread: z.number().int(),
 });
 export type NotificationList = z.infer<typeof NotificationList>;
+
+/**
+ * Files are uploaded as the raw request body (`application/octet-stream`). The file name goes in
+ * this header, URI-encoded, and the file's own type in `FILE_TYPE_HEADER`.
+ */
+export const FILE_NAME_HEADER = "x-file-name";
+export const FILE_TYPE_HEADER = "x-file-type";
+
+/** Only these types are ever shown inline; every other file can only be downloaded. */
+export const INLINE_IMAGE_TYPES: readonly string[] = [
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+];

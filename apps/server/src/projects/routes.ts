@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { and, asc, count, eq, gte, inArray, lte, max, ne, sql } from "drizzle-orm";
 import {
   AddMemberRequest,
@@ -7,8 +7,6 @@ import {
   CreateFolderRequest,
   CreateProjectRequest,
   CreateTaskRequest,
-  hasProjectRole,
-  Id,
   UpdateFolderRequest,
   UpdateMemberRequest,
   UpdateProjectRequest,
@@ -17,7 +15,6 @@ import {
   type MemberInfo,
   type Project,
   type ProjectDetail,
-  type ProjectRole,
   type ProjectSummary,
   type CalendarTask,
   type NotifiedTaskChange,
@@ -26,6 +23,7 @@ import {
 import type { Db } from "../db/index.js";
 import { folders, projectMembers, projects, taskAssignees, tasks, users } from "../db/schema.js";
 import type { Notifier } from "../notifications/service.js";
+import { projectAccess, type Params } from "./access.js";
 
 type ProjectRow = typeof projects.$inferSelect;
 type FolderRow = typeof folders.$inferSelect;
@@ -63,8 +61,6 @@ const toTask = (t: TaskRow, assigneeIds: string[]): Task => ({
   updatedAt: t.updatedAt.toISOString(),
 });
 
-type Params = { id: string; userId?: string; folderId?: string; taskId?: string };
-
 /**
  * Projects, members, folders and tasks. Everything is scoped by project membership: people who
  * aren't members get a 404, so they can't even tell that a project exists.
@@ -76,42 +72,7 @@ export async function projectRoutes(app: FastifyInstance, opts: { db: Db; notifi
   const notFound = (reply: FastifyReply, what = "Project") =>
     reply.code(404).send({ error: `${what} not found` });
 
-  /** Checks membership and role. Sends the error and returns null when access is denied. */
-  async function access(
-    request: FastifyRequest<{ Params: Params }>,
-    reply: FastifyReply,
-    needed: ProjectRole,
-  ): Promise<{ projectId: string; role: ProjectRole } | null> {
-    const user = request.user;
-    if (!user) {
-      await reply.code(401).send({ error: "Not signed in" });
-      return null;
-    }
-    const projectId = request.params.id;
-    const ids = [projectId, request.params.userId, request.params.folderId, request.params.taskId];
-    if (ids.some((id) => id !== undefined && !Id.safeParse(id).success)) {
-      await notFound(reply);
-      return null;
-    }
-    const [member] = await db
-      .select({ role: projectMembers.role })
-      .from(projectMembers)
-      .where(and(eq(projectMembers.projectId, projectId), eq(projectMembers.userId, user.id)));
-    if (!member) {
-      await notFound(reply);
-      return null;
-    }
-    if (!hasProjectRole(member.role, needed)) {
-      await reply.code(403).send({
-        error:
-          needed === "owner"
-            ? "Only project owners can do this"
-            : "Viewers can't change this project",
-      });
-      return null;
-    }
-    return { projectId, role: member.role };
-  }
+  const access = projectAccess(db);
 
   async function membersOf(projectId: string): Promise<MemberInfo[]> {
     const rows = await db

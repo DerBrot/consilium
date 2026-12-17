@@ -110,20 +110,21 @@ subfolders; their tasks stay in the project as "Unsorted".
 
 Server settings (environment variables):
 
-| Variable         | Default                          | Meaning                                                                   |
-| ---------------- | -------------------------------- | ------------------------------------------------------------------------- |
-| `PORT`, `HOST`   | `3000`, `127.0.0.1`              | Where the API listens                                                     |
-| `DATABASE_URL`   | unset (embedded PostgreSQL)      | PostgreSQL connection string                                              |
-| `DATA_DIR`       | `./data/db`                      | Folder of the embedded database                                           |
-| `ALLOW_SIGNUP`   | `true`                           | Whether new people may create accounts                                    |
-| `SESSION_DAYS`   | `30`                             | How long a sign-in lasts                                                  |
-| `SECURE_COOKIES` | `true` in production             | Send the session cookie over HTTPS only                                   |
-| `TRUST_PROXY`    | unset                            | Set to `1` behind a reverse proxy such as Caddy                           |
-| `LOG_REQUESTS`   | `true`                           | Request logging                                                           |
-| `SMTP_URL`       | unset                            | SMTP server for emails, e.g. `smtps://user:pass@mail.example.com`         |
-| `MAIL_FROM`      | `Consilium <no-reply@localhost>` | Sender of emails                                                          |
-| `PUBLIC_URL`     | `http://localhost:5173`          | Address of the web app, used for links in emails                          |
-| `LOG_MAIL`       | `true` outside production        | Without `SMTP_URL`, print emails to the server console instead of sending |
+| Variable            | Default                          | Meaning                                                                   |
+| ------------------- | -------------------------------- | ------------------------------------------------------------------------- |
+| `PORT`, `HOST`      | `3000`, `127.0.0.1`              | Where the API listens                                                     |
+| `DATABASE_URL`      | unset (embedded PostgreSQL)      | PostgreSQL connection string                                              |
+| `DATA_DIR`          | `./data/db`                      | Folder of the embedded database                                           |
+| `ALLOW_SIGNUP`      | `true`                           | Whether new people may create accounts                                    |
+| `SESSION_DAYS`      | `30`                             | How long a sign-in lasts                                                  |
+| `SECURE_COOKIES`    | `true` in production             | Send the session cookie over HTTPS only                                   |
+| `TRUST_PROXY`       | unset                            | Set to `1` behind a reverse proxy such as Caddy                           |
+| `LOG_REQUESTS`      | `true`                           | Request logging                                                           |
+| `SMTP_URL`          | unset                            | SMTP server for emails, e.g. `smtps://user:pass@mail.example.com`         |
+| `MAIL_FROM`         | `Consilium <no-reply@localhost>` | Sender of emails                                                          |
+| `PUBLIC_URL`        | `http://localhost:5173`          | Address of the web app, used for links in emails                          |
+| `MAX_ATTACHMENT_MB` | `10`                             | Largest file that can be attached to a task                               |
+| `LOG_MAIL`          | `true` outside production        | Without `SMTP_URL`, print emails to the server console instead of sending |
 
 ## Notifications
 
@@ -162,6 +163,29 @@ account.
 
 Without `SMTP_URL`, development servers print emails to the console (see
 `LOG_MAIL`); production servers then simply have no email features.
+
+## From the whiteboard to a task
+
+Notes, selected text and files on the private whiteboard can be saved as tasks:
+
+- select text in a note and click **Save as task** above it,
+- use the task button in the title bar of a note or file card, or
+- select several cards and use **Save selection as one task**: notes become the
+  description, files are attached.
+
+Nothing leaves the browser until the dialog is confirmed. The dialog only offers
+projects where you are an owner or editor and says what will be copied, to which
+project and how many members will see it. The whiteboard itself stays unchanged.
+
+## Task files
+
+Files attached to tasks are stored in the database (`attachments`), so a database
+backup holds everything. Uploads send the raw file with its name and type in
+headers; names are stripped of paths and control characters, and at most 20 files
+of `MAX_ATTACHMENT_MB` each are allowed per task. Downloads always come with
+`Content-Disposition: attachment`, `nosniff` and a sandboxing CSP; only PNG, JPEG,
+GIF, WebP and AVIF keep their type (for previews), everything else is sent as
+`application/octet-stream`. Members can download, editors can add and remove.
 
 ## Technology choices
 
