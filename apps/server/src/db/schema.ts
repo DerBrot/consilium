@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  boolean,
   check,
   date,
   index,
@@ -23,6 +24,8 @@ export const users = pgTable(
     systemRole: text("system_role", { enum: ["admin", "projectCreator", "member"] })
       .notNull()
       .default("member"),
+    /** Whether the user also gets important notifications by email. */
+    emailNotifications: boolean("email_notifications").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -163,4 +166,18 @@ export const notifications = pgTable(
       sql`${t.kind} in ('taskAssigned', 'taskUpdated', 'addedToProject')`,
     ),
   ],
+);
+
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    /** SHA-256 of the reset token. The token itself is only in the email link. */
+    id: text("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("password_resets_user_id_idx").on(t.userId)],
 );

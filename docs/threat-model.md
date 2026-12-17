@@ -22,14 +22,13 @@ this lists what we protect, from whom, and how.
 | Cross-site request forgery                           | 2, 3    | `SameSite=Strict` cookies; every state-changing request must carry the `x-consilium-request` header (browsers cannot add it cross-site without a CORS preflight, which the server never allows) and a matching `Origin` |
 | Broken access control between projects               | 2       | Every query scoped by project membership, tested per route                                                                                                                                                              |
 | Password guessing and credential stuffing            | 3       | Argon2id hashing, minimum length of 10 characters, 10 sign-in attempts per minute per address, identical answers for unknown emails and wrong passwords; passkeys later                                                 |
-| Session theft                                        | 3       | `HttpOnly`, `Secure` cookies, only token hashes stored, server-side session revocation on sign-out                                                                                                                      |
+| Password reset abuse                                 | 3       | Reset token of 256 bits in the URL fragment, only its hash stored, valid 60 minutes and once, all sessions revoked after a reset; the request always answers the same, 5 requests per 15 minutes per address            |
+| Session theft                                        | 3       | `HttpOnly`, `Secure` cookies, only token hashes stored, server-side session revocation on sign-out and on password change                                                                                               |
 | Eavesdropping                                        | 2, 3    | HTTPS only (Caddy), HSTS                                                                                                                                                                                                |
 | Database or backup leak                              | 2, 3    | Disk and backup encryption, no secrets in logs                                                                                                                                                                          |
 | Vulnerable dependencies                              | all     | Lockfile, CI checks, Dependabot                                                                                                                                                                                         |
 
 ## Out of scope for now
 
-- Password reset by email (needs email delivery, Phase 5). Until then an admin
-  can help by creating a new account.
 - End-to-end encryption of planning data (planned for Phase 8)
 - Protecting against a compromised user device or browser extension

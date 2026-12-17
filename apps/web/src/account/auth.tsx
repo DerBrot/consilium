@@ -16,6 +16,10 @@ interface AuthApi {
   register(email: string, displayName: string, password: string): Promise<void>;
   logout(): Promise<void>;
   refresh(): Promise<void>;
+  /** Sets a new password from an emailed link and signs in. */
+  resetPassword(token: string, password: string): Promise<void>;
+  /** Replaces the signed-in user after their account changed. */
+  setUser(user: User): void;
 }
 
 const AuthContext = createContext<AuthApi | null>(null);
@@ -64,6 +68,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           method: "POST",
           body: { email, displayName, password },
         });
+        setState({ status: "signedIn", user });
+      },
+      async resetPassword(token, password) {
+        const { user } = await api<{ user: User }>("/api/auth/reset", {
+          method: "POST",
+          body: { token, password },
+        });
+        setState({ status: "signedIn", user });
+      },
+      setUser(user) {
         setState({ status: "signedIn", user });
       },
       async logout() {

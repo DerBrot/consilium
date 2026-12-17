@@ -2219,3 +2219,96 @@ textarea {
     animation: none;
   }
 }
+
+/* ---------- Account ---------- */
+.account-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.account-box:has(.account-open:hover),
+.account-box:has(.account-open[aria-pressed="true"]) {
+  background: var(--accent-soft);
+}
+.forgot-link {
+  align-self: flex-end;
+  margin-top: -6px;
+  font-size: 13px;
+}
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 560px;
+}
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 20px 0 0;
+}
+.settings-card h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.switch-row small {
+  display: block;
+  margin-top: 4px;
+}
+.switch-row input {
+  flex-shrink: 0;
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.switch-row input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease;
+}
+.switch-row input:checked {
+  background: var(--accent);
+}
+.switch-row input:checked::after {
+  transform: translateX(18px);
+}
+.switch-row input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.form-ok {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #30a46c 14%, var(--surface));
+  color: color-mix(in srgb, #1e7a4c 85%, var(--text));
+  font-size: 13px;
+}

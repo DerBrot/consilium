@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Sidebar, type AppArea } from "./Sidebar.js";
 import { Planning, type PlanningTarget } from "./planning/Planning.js";
 import { CalendarPage } from "./planning/CalendarPage.js";
 import { UsersPage } from "./account/UsersPage.js";
+import { AccountPage } from "./account/AccountPage.js";
 import { AuthGate } from "./account/AuthGate.js";
 import { AuthProvider } from "./account/auth.js";
 import type { NotificationView, User } from "@consilium/shared";
@@ -30,9 +31,22 @@ export function App() {
 /** Everything behind sign-in. Keyed by account, so nothing carries over between accounts. */
 function Shell({ user }: { user: User }) {
   const [requested, setArea] = useState<AppArea>("planning");
-  // Where planning should open, e.g. a task clicked in the calendar. A new object each time.
-  const [target, setTarget] = useState<PlanningTarget | null>(null);
+  // Where planning should open, e.g. a task clicked in the calendar or an email link.
+  const [target, setTarget] = useState<PlanningTarget | null>(takeLinkTarget);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === "1");
+  // Links from email opened in a tab that already shows Consilium only change the fragment.
+  useEffect(() => {
+    const onHash = () => {
+      const next = takeLinkTarget();
+      if (next) {
+        setTarget({ ...next, seq: Date.now() });
+        setArea("planning");
+      }
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   // The users page is for admins only; anyone else lands on planning.
   const area = requested === "users" && user.systemRole !== "admin" ? "planning" : requested;
 
@@ -72,6 +86,8 @@ function Shell({ user }: { user: User }) {
         <main className="content">
           {area === "users" ? (
             <UsersPage />
+          ) : area === "account" ? (
+            <AccountPage user={user} />
           ) : area === "calendar" ? (
             <CalendarPage user={user} onOpenTask={openTask} />
           ) : (
@@ -86,4 +102,13 @@ function Shell({ user }: { user: User }) {
       )}
     </div>
   );
+}
+
+/** Reads and clears a link like `#project=…&task=…` from an email. */
+function takeLinkTarget(): PlanningTarget | null {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const projectId = params.get("project");
+  if (!projectId) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  return { projectId, taskId: params.get("task") ?? undefined, seq: 0 };
 }

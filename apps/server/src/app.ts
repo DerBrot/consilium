@@ -11,11 +11,13 @@ import { projectRoutes } from "./projects/routes.js";
 import { notificationRoutes } from "./notifications/routes.js";
 import { NotificationHub } from "./notifications/hub.js";
 import { Notifier } from "./notifications/service.js";
+import { createMailer, type Mailer } from "./mail/mailer.js";
 
 export interface AppDeps {
   config: Config;
   db: Db;
   hub?: NotificationHub;
+  mailer?: Mailer;
 }
 
 /** Builds the HTTP app without starting it, so tests can use `app.inject`. */
@@ -23,6 +25,7 @@ export async function buildApp({
   config,
   db,
   hub = new NotificationHub(),
+  mailer,
 }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: config.logger,
@@ -35,11 +38,12 @@ export async function buildApp({
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
   await app.register(authPlugin, { db, config });
+  const mail = mailer ?? createMailer(config);
 
   app.get("/api/health", async () => ({ status: "ok" }));
-  await app.register(authRoutes, { db, config });
+  await app.register(authRoutes, { db, config, mailer: mail });
   await app.register(userRoutes, { db });
-  const notifier = new Notifier(db, hub);
+  const notifier = new Notifier(db, hub, mail, config.publicUrl, app.log);
   await app.register(projectRoutes, { db, notifier });
   await app.register(notificationRoutes, { notifier });
 

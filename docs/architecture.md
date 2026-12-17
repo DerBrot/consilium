@@ -110,16 +110,20 @@ subfolders; their tasks stay in the project as "Unsorted".
 
 Server settings (environment variables):
 
-| Variable         | Default                     | Meaning                                         |
-| ---------------- | --------------------------- | ----------------------------------------------- |
-| `PORT`, `HOST`   | `3000`, `127.0.0.1`         | Where the API listens                           |
-| `DATABASE_URL`   | unset (embedded PostgreSQL) | PostgreSQL connection string                    |
-| `DATA_DIR`       | `./data/db`                 | Folder of the embedded database                 |
-| `ALLOW_SIGNUP`   | `true`                      | Whether new people may create accounts          |
-| `SESSION_DAYS`   | `30`                        | How long a sign-in lasts                        |
-| `SECURE_COOKIES` | `true` in production        | Send the session cookie over HTTPS only         |
-| `TRUST_PROXY`    | unset                       | Set to `1` behind a reverse proxy such as Caddy |
-| `LOG_REQUESTS`   | `true`                      | Request logging                                 |
+| Variable         | Default                          | Meaning                                                                   |
+| ---------------- | -------------------------------- | ------------------------------------------------------------------------- |
+| `PORT`, `HOST`   | `3000`, `127.0.0.1`              | Where the API listens                                                     |
+| `DATABASE_URL`   | unset (embedded PostgreSQL)      | PostgreSQL connection string                                              |
+| `DATA_DIR`       | `./data/db`                      | Folder of the embedded database                                           |
+| `ALLOW_SIGNUP`   | `true`                           | Whether new people may create accounts                                    |
+| `SESSION_DAYS`   | `30`                             | How long a sign-in lasts                                                  |
+| `SECURE_COOKIES` | `true` in production             | Send the session cookie over HTTPS only                                   |
+| `TRUST_PROXY`    | unset                            | Set to `1` behind a reverse proxy such as Caddy                           |
+| `LOG_REQUESTS`   | `true`                           | Request logging                                                           |
+| `SMTP_URL`       | unset                            | SMTP server for emails, e.g. `smtps://user:pass@mail.example.com`         |
+| `MAIL_FROM`      | `Consilium <no-reply@localhost>` | Sender of emails                                                          |
+| `PUBLIC_URL`     | `http://localhost:5173`          | Address of the web app, used for links in emails                          |
+| `LOG_MAIL`       | `true` outside production        | Without `SMTP_URL`, print emails to the server console instead of sending |
 
 ## Notifications
 
@@ -135,6 +139,29 @@ notifications instantly over server-sent events (`/api/notifications/stream`),
 which work through ordinary HTTPS proxies and use the normal session cookie. The
 delivery hub lives in memory, so it serves a single server process; running
 several would need a shared channel such as PostgreSQL `LISTEN/NOTIFY`.
+
+## Email and account settings
+
+Email is optional. With `SMTP_URL` set the server sends:
+
+- an email when someone adds you to a project or assigns you a task (task
+  updates stay in-app only, to keep inboxes quiet), with a link that opens the
+  task directly (`#project=<id>&task=<id>`);
+- password reset links.
+
+Everyone can turn the notification emails off under **Account settings**
+(click your name in the sidebar), where you can also change your display name
+and password. Changing the password signs out all other sessions.
+
+Password reset: "Forgot your password?" only appears when email is enabled. The
+server always answers the same way, whether the account exists or not. The link
+carries a random token in the URL fragment (`#reset=<token>`), so it never
+reaches server logs or proxies. Only its hash is stored; it is valid for 60
+minutes and only once. A successful reset signs out every session of the
+account.
+
+Without `SMTP_URL`, development servers print emails to the console (see
+`LOG_MAIL`); production servers then simply have no email features.
 
 ## Technology choices
 

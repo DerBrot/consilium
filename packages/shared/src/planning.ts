@@ -13,6 +13,7 @@ export const User = z.object({
   email: z.email(),
   displayName: z.string().trim().min(1).max(80),
   systemRole: SystemRole,
+  emailNotifications: z.boolean(),
   createdAt: Timestamp,
 });
 export type User = z.infer<typeof User>;

@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, lt, ne } from "drizzle-orm";
 import type { User } from "@consilium/shared";
 import type { Db } from "../db/index.js";
 import { sessions, users } from "../db/schema.js";
 
 export const SESSION_COOKIE = "consilium_session";
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export type UserRow = typeof users.$inferSelect;
 
@@ -16,6 +16,7 @@ export function toPublicUser(row: UserRow): User {
     email: row.email,
     displayName: row.displayName,
     systemRole: row.systemRole,
+    emailNotifications: row.emailNotifications,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -47,4 +48,20 @@ export async function deleteSession(db: Db, token: string): Promise<void> {
 
 export async function deleteExpiredSessions(db: Db): Promise<void> {
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
+}
+
+/** Signs a user out everywhere, except optionally the session with `keepToken`. */
+export async function deleteUserSessions(
+  db: Db,
+  userId: string,
+  keepToken?: string,
+): Promise<void> {
+  await db
+    .delete(sessions)
+    .where(
+      and(
+        eq(sessions.userId, userId),
+        ...(keepToken ? [ne(sessions.id, hashToken(keepToken))] : []),
+      ),
+    );
 }
